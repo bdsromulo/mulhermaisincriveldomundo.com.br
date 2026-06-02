@@ -231,10 +231,10 @@ const MAPS={
       {x:6,y:14,target:'home',sx:7,sy:12,dir:'up'},
       {x:3,y:4,target:'duda_house',sx:9,sy:12,dir:'up'},
       {x:15,y:4,target:'aquarius',sx:10,sy:13,dir:'up'},
-      {x:1,y:11,target:'plaza',sx:18,sy:7,dir:'left'},
+      {x:19,y:5,target:'plaza',sx:1,sy:7,dir:'right'},
     ],
     interactables:[
-      {x:17,y:5,type:'sign',text:'→ Praça'}
+      {x:18,y:4,type:'sign',text:'→ Praça'}
     ]
   },
   duda_house:{
@@ -297,20 +297,19 @@ const MAPS={
       'GGGGGGGGPPPPGGGGGGGt',
       'GGFFGGGPssssGGGGFGGG',
       'GGFGGGPGssssGGGGGGGG',
-      'GGGGGPGGGGGGGGGGGGtG',
-      'PPPPPPGGGGGGGGGGGGPPP',
-      'GGGGGPGGGGGGGGGGGGtG',
-      'GGGGGPGGGGGGGGGGGGGGG',
+      'PPPPPPPGGGGGGGGGGGGt',
+      'GGGGGGGGGGGGGGGGGGGt',
+      'GGGGGGGGGGGGGGGGGGGt',
       'GGGGGPGGttGGGGGGGGtG',
       'GGGGGPGGGGGGGGGGGGtG',
       'GGGGGPGGGGGGGGGGGGtG',
       'GGGGGPGGttGGGGFGGGGG',
       'GGGGGPGGGGGGGGGGGGtG',
     ]),
-    playerStart:{x:18,y:7},
+    playerStart:{x:1,y:7},
     npcs:[],
     doors:[
-      {x:19,y:7,target:'town',sx:1,sy:11,dir:'right'},
+      {x:0,y:7,target:'town',sx:18,sy:5,dir:'left'},
     ],
     interactables:[
       {x:8,y:4,type:'puzzle',id:'puzzle_spot'},
@@ -339,8 +338,8 @@ Object.values(MAPS).forEach(m=>{
 // ============================================================
 const CHARS={
   rafa:{skin:C.rafaSkin,hair:C.rafaHair,top:C.rafaTop,pants:C.rafaPants,shoe:C.rafaShoe,hairLong:true,small:true},
-  romulo:{skin:C.romSkin,hair:C.romHair,top:C.romShirt,pants:C.romPants,shoe:C.romShoe,hairLong:false,big:true},
-  duda:{skin:C.dudaSkin,hair:C.dudaHair,top:C.dudaShirt,pants:C.dudaPants,shoe:C.dudaShoe,hairLong:false,short:true},
+  romulo: {skin:'#8d5524',top:'#4a6b8c',hair:'#2b1d14',hairLong:false,big:true},
+  duda:   {skin:'#ffdbac',top:'#e0e0e0',hair:'#e8d054',hairLong:false,big:false},
   sra_aquarius:{skin:C.sraSkin,hair:C.sraHair,top:C.sraDress,pants:C.sraDress,shoe:C.sraShoe,hairLong:false,apron:true,old:true},
 };
 
@@ -349,8 +348,8 @@ const CHARS={
 // ============================================================
 const state={
   screen:'password',
-  map:'plaza',
-  player:{x:18,y:7,dir:'down',moving:false,progress:0,tx:18,ty:7,anim:0,animTimer:0},
+  map:'home',
+  player:{x:5,y:7,dir:'down',moving:false,progress:0,tx:5,ty:7,anim:0,animTimer:0},
   keys:[false,false,false],
   introPhase:0,
   completed:{memory:false,cooking:false,puzzle:false},
@@ -671,20 +670,6 @@ function drawCharSprite(ctx,charId,px,py,dir,animFrame){
     ctx.fillRect(px+ox+2,bodyTop+2,w-4,1);
   }
 
-  // Arms (side views only — no weird extensions in front/back)
-  if(dir==='left'){
-    ctx.fillStyle='#1a1a2e';
-    ctx.fillRect(px+ox-3,bodyTop,3,bodyH-1);
-    ctx.fillStyle=ch.top;
-    ctx.fillRect(px+ox-2,bodyTop+1,1,bodyH-3);
-    ctx.fillStyle=ch.skin;ctx.fillRect(px+ox-2,bodyTop+bodyH-2,2,2);
-  }else if(dir==='right'){
-    ctx.fillStyle='#1a1a2e';
-    ctx.fillRect(px+ox+w,bodyTop,3,bodyH-1);
-    ctx.fillStyle=ch.top;
-    ctx.fillRect(px+ox+w+1,bodyTop+1,1,bodyH-3);
-    ctx.fillStyle=ch.skin;ctx.fillRect(px+ox+w,bodyTop+bodyH-2,2,2);
-  }
 
   // Head
   const headW=ch.big?10:8;
@@ -1406,22 +1391,27 @@ function setupMemoryClicks(){
 // ============================================================
 function startCookingGame(){
   state.screen='cooking';
-  const correct=['massa','chocolate','morango'];
-  const wrong=['kiwi','tamara','pizza','hamburguer','fusilli'];
-  const allItems=[...correct,...wrong];
-  // Shuffle display order
-  for(let i=allItems.length-1;i>0;i--){
-    const j=Math.floor(Math.random()*(i+1));
-    [allItems[i],allItems[j]]=[allItems[j],allItems[i]];
-  }
+  const items=['massa','chocolate','morango','kiwi','tamara','pizza','hamburguer','fusilli'];
+  let shuf=[...items];
+  shuf.sort(()=>Math.random()-0.5);
+  let conveyorItems = [];
+  shuf.forEach((id,i)=>{
+    conveyorItems.push({ id:id, x:W+i*60, y:80 });
+  });
+
   state.cookingState={
-    items:allItems,
-    correct,
+    items,
+    correct:['massa','chocolate','morango'],
     currentStep:0,
     lives:3,
-    win:false,lose:false,
+    win:false,winTimer:0,
+    lose:false,
     feedback:null,feedbackTimer:0,
-    winTimer:0,
+    conveyorItems,
+    mouseX:-1,mouseY:-1,
+    isMouseDown:false,
+    draggedItem:null,
+    hoverItem:null
   };
   setupCookingClicks();
 }
@@ -1504,53 +1494,80 @@ function drawIngredientIcon(ctx,item,x,y,s){
   }
 }
 
-let cookingClickHandler=null;
+let cookEvts=[];
 function setupCookingClicks(){
-  if(cookingClickHandler)canvas.removeEventListener('click',cookingClickHandler);
-  cookingClickHandler=function(e){
+  cookEvts.forEach(e=>canvas.removeEventListener(e.type,e.fn));
+  cookEvts=[];
+  
+  const getMouse=(e)=>{
+    const rect=canvas.getBoundingClientRect();
+    const scaleX=W/rect.width,scaleY=H/rect.height;
+    let cx=e.clientX,cy=e.clientY;
+    if(e.touches){cx=e.touches[0].clientX;cy=e.touches[0].clientY;}
+    return {x:(cx-rect.left)*scaleX,y:(cy-rect.top)*scaleY};
+  };
+
+  const down=(e)=>{
     if(state.screen!=='cooking'||!state.cookingState)return;
     const cs=state.cookingState;
     if(cs.win||cs.lose||cs.feedback)return;
-
-    const rect=canvas.getBoundingClientRect();
-    const scaleX=W/rect.width,scaleY=H/rect.height;
-    const mx=(e.clientX-rect.left)*scaleX;
-    const my=(e.clientY-rect.top)*scaleY;
-
-    const cols=4, iw=55, ih=65, gap=8;
-    const rows=Math.ceil(cs.items.length/cols);
-    const totalW=cols*(iw+gap)-gap;
-    const startX=(W-totalW)/2;
-    const startY=80;
-
-    cs.items.forEach((item,i)=>{
-      const col=i%cols,row=Math.floor(i/cols);
-      const ix=startX+col*(iw+gap);
-      const iy=startY+row*(ih+gap);
-      if(mx>=ix&&mx<=ix+iw&&my>=iy&&my<=iy+ih){
-        if(item===cs.correct[cs.currentStep]){
-          audio.sfxCook();
-          cs.currentStep++;
-          cs.feedback={type:'correct',text:'Certo! ✅'};
-          cs.feedbackTimer=30;
-          if(cs.currentStep>=cs.correct.length){
-            cs.win=true;cs.winTimer=0;
-          }
-        }else{
-          audio.sfxWrong();
-          cs.lives--;
-          if(cs.lives<=0){
-            cs.lose=true;
-            cs.feedback={type:'wrong',text:'Ops! Tente de novo...'};
-          }else{
-            cs.feedback={type:'wrong',text:`Ops! Não é esse! ❌ (${cs.lives} ❤️)`};
-          }
-          cs.feedbackTimer=40;
-        }
-      }
-    });
+    const m=getMouse(e);
+    cs.mouseX=m.x;cs.mouseY=m.y;
+    cs.isMouseDown=true;
+    if(cs.hoverItem){
+      cs.draggedItem=cs.hoverItem;
+    }
   };
-  canvas.addEventListener('click',cookingClickHandler);
+  const move=(e)=>{
+    if(state.screen!=='cooking'||!state.cookingState)return;
+    const m=getMouse(e);
+    state.cookingState.mouseX=m.x;
+    state.cookingState.mouseY=m.y;
+  };
+  const up=(e)=>{
+    if(state.screen!=='cooking'||!state.cookingState)return;
+    const cs=state.cookingState;
+    cs.isMouseDown=false;
+    if(cs.draggedItem){
+      const boxX=W/2-25,boxY=150,boxW=50,boxH=40;
+      if(cs.mouseX>=boxX&&cs.mouseX<=boxX+boxW&&cs.mouseY>=boxY&&cs.mouseY<=boxY+boxH){
+        checkIngredientDrop(cs.draggedItem.id);
+        const maxX=Math.max(...cs.conveyorItems.map(i=>i.x));
+        cs.draggedItem.x=Math.max(maxX+60,W);
+        cs.draggedItem.y=80;
+      }else{
+        cs.draggedItem.y=80; // snap back to belt
+      }
+      cs.draggedItem=null;
+    }
+  };
+
+  const bind=(t,f)=>{canvas.addEventListener(t,f,{passive:false});cookEvts.push({type:t,fn:f});};
+  bind('mousedown',down);bind('mousemove',move);bind('mouseup',up);
+  bind('touchstart',down);bind('touchmove',move);bind('touchend',up);
+}
+
+function checkIngredientDrop(id){
+  const cs=state.cookingState;
+  if(id===cs.correct[cs.currentStep]){
+    audio.sfxCook();
+    cs.currentStep++;
+    cs.feedback={type:'correct',text:'Certo! ✅'};
+    cs.feedbackTimer=30;
+    if(cs.currentStep>=cs.correct.length){
+      cs.win=true;cs.winTimer=0;
+    }
+  }else{
+    audio.sfxWrong();
+    cs.lives--;
+    if(cs.lives<=0){
+      cs.lose=true;
+      cs.feedback={type:'wrong',text:'Ops! Tente de novo...'};
+    }else{
+      cs.feedback={type:'wrong',text:`Ops! Não é esse! ❌ (${cs.lives} ❤️)`};
+    }
+    cs.feedbackTimer=40;
+  }
 }
 
 function updateCookingGame(){
@@ -1559,6 +1576,32 @@ function updateCookingGame(){
   if(cs.feedbackTimer>0)cs.feedbackTimer--;
   if(cs.feedbackTimer===0)cs.feedback=null;
 
+  if(!cs.win&&!cs.lose&&!cs.feedback){
+    cs.conveyorItems.forEach(item=>{
+      if(item!==cs.draggedItem){
+        item.x-=0.7; // belt speed
+        if(item.x<-40){
+          const maxX=Math.max(...cs.conveyorItems.map(i=>i.x));
+          item.x=Math.max(maxX+60,W);
+        }
+      }else{
+        item.x=cs.mouseX-20;
+        item.y=cs.mouseY-20;
+      }
+    });
+
+    cs.hoverItem=null;
+    if(!cs.draggedItem){
+      for(let i=cs.conveyorItems.length-1;i>=0;i--){
+        let item=cs.conveyorItems[i];
+        if(cs.mouseX>=item.x&&cs.mouseX<=item.x+40&&cs.mouseY>=item.y&&cs.mouseY<=item.y+40){
+          cs.hoverItem=item;
+          break;
+        }
+      }
+    }
+  }
+
   if(cs.win){
     cs.winTimer++;
     if(cs.winTimer>60){
@@ -1566,7 +1609,7 @@ function updateCookingGame(){
       state.keys[1]=true;
       audio.sfxKey();
       state.completed.cooking=true;
-      canvas.removeEventListener('click',cookingClickHandler);
+      cookEvts.forEach(e=>canvas.removeEventListener(e.type,e.fn));
       startDialogue([
         {speaker:'Sra. Aquarius',text:'Ficou perfeito, querida! Que delícia! 🍫🍓'},
         {speaker:'Sra. Aquarius',text:'Aqui está a chave! 🔑'},
@@ -1575,8 +1618,8 @@ function updateCookingGame(){
     }
   }
   if(cs.lose&&cs.feedbackTimer===0){
-    // Restart
     cs.currentStep=0;cs.lives=3;cs.lose=false;
+    cs.draggedItem=null;cs.hoverItem=null;
   }
 }
 
@@ -1603,27 +1646,45 @@ function renderCookingGame(){
   ctx.fillStyle='#e53935';ctx.font='8px "Press Start 2P"';
   ctx.fillText('❤️'.repeat(cs.lives),W-60,48);
 
-  // Ingredients grid
-  const cols=4,iw=55,ih=65,gap=8;
-  const totalW=cols*(iw+gap)-gap;
-  const startX=(W-totalW)/2;
-  const startY=80;
+  // Belt background
+  const beltY=80,beltH=45;
+  ctx.fillStyle='#3e2723';ctx.fillRect(0,beltY,W,beltH);
+  ctx.fillStyle='#2c1c19';ctx.fillRect(0,beltY,W,2);
+  ctx.fillRect(0,beltY+beltH-2,W,2);
+  for(let i=0;i<W;i+=20){
+    ctx.fillStyle='#4e342e';
+    ctx.fillRect(i-(Date.now()/30)%20,beltY+2,2,beltH-4);
+  }
 
-  cs.items.forEach((item,i)=>{
-    const col=i%cols,row=Math.floor(i/cols);
-    const ix=startX+col*(iw+gap);
-    const iy=startY+row*(ih+gap);
-
-    ctx.fillStyle='#fff';ctx.fillRect(ix,iy,iw,ih);
-    ctx.strokeStyle=C.cardBorder;ctx.lineWidth=1;ctx.strokeRect(ix,iy,iw,ih);
-
-    drawIngredientIcon(ctx,item,ix,iy-5,iw);
-
-    ctx.fillStyle='#2c2c2c';ctx.font='5px "Press Start 2P"';
-    const label=getIngredientLabel(item);
-    const lw=ctx.measureText(label).width;
-    ctx.fillText(label,ix+(iw-lw)/2,iy+ih-5);
+  // Draw items
+  cs.conveyorItems.forEach(item=>{
+    if(item!==cs.draggedItem){
+      drawIngredientIcon(ctx,item.id,item.x,item.y,40);
+    }
   });
+
+  // Draw drop box
+  const boxX=W/2-25,boxY=150,boxW=50,boxH=40;
+  ctx.fillStyle='rgba(255,255,255,0.2)';ctx.fillRect(boxX,boxY,boxW,boxH);
+  ctx.strokeStyle=cs.draggedItem?'#ffd700':'#e8a0bf';
+  ctx.lineWidth=2;ctx.strokeRect(boxX,boxY,boxW,boxH);
+  ctx.fillStyle='#fff';ctx.font='6px "Press Start 2P"';
+  ctx.fillText('SOLTE AQUI',boxX+2,boxY+boxH+12);
+
+  // Tooltip
+  if(cs.hoverItem&&!cs.draggedItem){
+    const label=getIngredientLabel(cs.hoverItem.id);
+    const lw=ctx.measureText(label).width;
+    const tx=cs.hoverItem.x+20-lw/2, ty=cs.hoverItem.y-10;
+    ctx.fillStyle='rgba(0,0,0,0.8)';ctx.fillRect(tx-3,ty-7,lw+6,12);
+    ctx.fillStyle='#fff';ctx.font='6px "Press Start 2P"';
+    ctx.fillText(label,tx,ty+2);
+  }
+
+  // Dragged item
+  if(cs.draggedItem){
+    drawIngredientIcon(ctx,cs.draggedItem.id,cs.draggedItem.x,cs.draggedItem.y,40);
+  }
 
   // Feedback
   if(cs.feedback){
@@ -1639,9 +1700,6 @@ function renderCookingGame(){
     ctx.fillStyle='#ffd700';ctx.font='12px "Press Start 2P"';
     ctx.fillText('Delícia! 🔑',W/2-50,H/2);
   }
-
-  ctx.fillStyle='rgba(0,0,0,0.4)';ctx.font='6px "Press Start 2P"';
-  ctx.fillText('Clique nos ingredientes na ordem!',W/2-85,H-8);
 }
 
 // ============================================================
