@@ -1,0 +1,2267 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>💕 Surpresa Especial</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💕</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#111;font-family:'Inter',sans-serif}
+#password-screen{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1a1025 0%,#0d0d1a 50%,#1a0d1a 100%)}
+#password-screen .stars{position:absolute;inset:0;overflow:hidden}
+#password-screen .star{position:absolute;background:#fff;border-radius:50%;animation:twinkle var(--dur) infinite alternate}
+@keyframes twinkle{0%{opacity:0.2;transform:scale(0.8)}100%{opacity:1;transform:scale(1.2)}}
+.pw-box{position:relative;z-index:2;text-align:center;padding:40px;border-radius:20px;background:rgba(255,255,255,0.05);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.1);max-width:400px;width:90%}
+.pw-box h1{font-family:'Press Start 2P',monospace;color:#e8a0bf;font-size:14px;margin-bottom:8px;line-height:1.6}
+.pw-box .subtitle{color:rgba(255,255,255,0.5);font-size:13px;margin-bottom:30px}
+.pw-box .heart-icon{font-size:48px;margin-bottom:20px;display:block;animation:pulse-heart 1.5s ease-in-out infinite}
+@keyframes pulse-heart{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+.pw-input{width:100%;padding:14px 20px;border-radius:12px;border:2px solid rgba(232,160,191,0.3);background:rgba(255,255,255,0.05);color:#fff;font-size:18px;text-align:center;letter-spacing:4px;font-family:'Inter',sans-serif;outline:none;transition:border-color 0.3s}
+.pw-input:focus{border-color:#e8a0bf}
+.pw-input::placeholder{color:rgba(255,255,255,0.2);letter-spacing:2px;font-size:14px}
+.pw-btn{margin-top:20px;padding:12px 40px;border-radius:12px;border:none;background:linear-gradient(135deg,#e8a0bf,#c97bb6);color:#fff;font-family:'Press Start 2P',monospace;font-size:10px;cursor:pointer;transition:all 0.3s;letter-spacing:1px}
+.pw-btn:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(232,160,191,0.3)}
+.pw-error{color:#ff6b8a;font-size:12px;margin-top:15px;min-height:20px;transition:opacity 0.3s}
+#game-wrapper{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#111}
+#game-canvas{image-rendering:pixelated;image-rendering:crisp-edges;max-width:100vw;max-height:100vh;cursor:default}
+#mobile-controls{display:none;position:fixed;bottom:0;left:0;right:0;z-index:50;padding:10px;pointer-events:none}
+@media(hover:none)and(pointer:coarse){#mobile-controls{display:flex;justify-content:space-between;align-items:flex-end}}
+.dpad{pointer-events:auto;display:grid;grid-template-columns:50px 50px 50px;grid-template-rows:50px 50px 50px;gap:2px;opacity:0.5}
+.dpad button{border:none;background:rgba(255,255,255,0.2);color:#fff;font-size:18px;border-radius:8px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.dpad button:active{background:rgba(255,255,255,0.5)}
+.dpad .empty{background:transparent}
+#btn-action{pointer-events:auto;width:64px;height:64px;border-radius:50%;border:3px solid rgba(255,255,255,0.3);background:rgba(232,160,191,0.3);color:#fff;font-family:'Press Start 2P',monospace;font-size:14px;opacity:0.5;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#btn-action:active{background:rgba(232,160,191,0.7);opacity:0.8}
+#letter-overlay{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.9)}
+#letter-content{background:linear-gradient(135deg,#faf7f2,#f5efe7);max-width:600px;width:90%;max-height:80vh;overflow-y:auto;border-radius:16px;padding:40px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,0.5)}
+#letter-content h2{font-family:'Playfair Display',serif;color:#2c2c2c;text-align:center;margin-bottom:20px;font-size:24px}
+#letter-content .letter-text{font-family:'Inter',sans-serif;color:#4a4a4a;line-height:1.8;font-size:15px;white-space:pre-line}
+#letter-content .letter-sign{font-family:'Playfair Display',serif;color:#c9a877;text-align:right;margin-top:20px;font-size:18px}
+#letter-continue{display:block;margin:20px auto 0;padding:12px 30px;border:none;border-radius:10px;background:linear-gradient(135deg,#e8a0bf,#c97bb6);color:#fff;font-family:'Press Start 2P',monospace;font-size:10px;cursor:pointer}
+.hidden{display:none!important}
+#loading-overlay{position:fixed;inset:0;z-index:200;background:#111;display:flex;align-items:center;justify-content:center;color:#e8a0bf;font-family:'Press Start 2P',monospace;font-size:12px}
+</style>
+</head>
+<body>
+<div id="loading-overlay">Carregando...</div>
+
+<!-- PASSWORD SCREEN -->
+<div id="password-screen">
+  <div class="stars" id="stars-container"></div>
+  <div class="pw-box">
+    <span class="heart-icon">💝</span>
+    <h1>Uma surpresa<br>te espera...</h1>
+    <p class="subtitle">Digite a data especial para entrar</p>
+    <input type="text" class="pw-input" id="pw-input" placeholder="DD/MM/AAAA" maxlength="10" autocomplete="off" inputmode="numeric">
+    <button class="pw-btn" id="pw-btn">Entrar ❤️</button>
+    <p class="pw-error" id="pw-error">&nbsp;</p>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="game-wrapper" class="hidden">
+  <canvas id="game-canvas" width="320" height="240"></canvas>
+</div>
+
+<!-- MOBILE CONTROLS -->
+<div id="mobile-controls" class="hidden">
+  <div class="dpad">
+    <div class="empty"></div>
+    <button id="btn-up">▲</button>
+    <div class="empty"></div>
+    <button id="btn-left">◄</button>
+    <div class="empty"></div>
+    <button id="btn-right">►</button>
+    <div class="empty"></div>
+    <button id="btn-down">▼</button>
+    <div class="empty"></div>
+  </div>
+  <button id="btn-action">A</button>
+</div>
+
+<!-- LETTER OVERLAY -->
+<div id="letter-overlay">
+  <div id="letter-content">
+    <h2>💌 Para Você</h2>
+    <div class="letter-text" id="letter-text"></div>
+    <div class="letter-sign">Com todo o meu amor,<br>Rômulo ❤️</div>
+    <button id="letter-continue">Continuar ❤️</button>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+// ============================================================
+// SECTION 1: CONFIGURATION
+// ============================================================
+const W=320, H=240, T=16, COLS=20, ROWS=15;
+const PASSWORD='05102018';
+const MOVE_SPD=2;
+
+// ============================================================
+// SECTION 2: COLORS & PALETTES
+// ============================================================
+const C={
+  // Tiles
+  grass1:'#4a8c3f', grass2:'#5ca04f', grass3:'#3d7a34',
+  path:'#c4a882', pathDark:'#b89b75', pathLine:'#d4bb98',
+  wallExt:'#8b7355', wallExtDark:'#6b5a45', wallExtLight:'#a08868',
+  wallInt:'#d4c5a9', wallIntDark:'#bfb192', wallIntTop:'#c9b89c',
+  floorWood:'#c49a6c', floorWood2:'#b8906a', floorWoodLine:'#a07850',
+  floorTile:'#e8e0d0', floorTile2:'#ddd5c5', floorTileLine:'#ccc4b4',
+  roof:'#8b4c4c', roofDark:'#6b3c3c', roofLight:'#a05c5c',
+  door:'#8b6344', doorFrame:'#6b4c34', doorKnob:'#c9a877',
+  doorLocked:'#5a4030', lockGold:'#daa520',
+  table:'#a07850', tableTop:'#b8906a', tableLeg:'#7a5a38',
+  sofa:'#7b5ea7', sofaCushion:'#8b6eb7', sofaArm:'#6b4e97',
+  counter:'#c49a6c', counterTop:'#e8e0d0',
+  oven:'#606060', ovenDoor:'#404040', ovenGlow:'#ff6030',
+  shelf:'#a07850', shelfItem:'#c9a877',
+  tree1:'#2d6b1e', tree2:'#3d8b2e', trunk:'#6b4c34',
+  flower1:'#e8a0bf', flower2:'#ff6b8a', flower3:'#ffd700',
+  bush:'#3d7a34', bushLight:'#4a8c3f',
+  water:'#4a90c4', waterLight:'#6aafdd',
+  fence:'#b89b75', fenceDark:'#8b7355',
+  carpet:'#7b5ea7', carpetPattern:'#8b6eb7',
+  sign:'#b89b75', signText:'#4a3728',
+  building:'#d4c5a9', buildingDark:'#bfb192',
+  windowGlass:'#8ec8e8', windowFrame:'#6b4c34',
+  // Characters
+  rafaSkin:'#d4a574', rafaHair:'#3d2b1f', rafaTop:'#7b1f3a', rafaPants:'#d4c5a9', rafaShoe:'#3d2b1f',
+  romSkin:'#c49a6c', romHair:'#5c3d2e', romShirt:'#6b8e6b', romPants:'#3d3d5c', romShoe:'#2c2c2c',
+  dudaSkin:'#f2d5c4', dudaHair:'#e8c97a', dudaShirt:'#e0e0e0', dudaPants:'#4a6fa5', dudaShoe:'#3d3d3d',
+  sraSkin:'#f0d5c4', sraHair:'#d4d4d4', sraDress:'#8b4c8b', sraApron:'#fff', sraShoe:'#4a3728',
+  eye:'#2c2c2c', mouth:'#cc6666', blush:'#e8a0bf',
+  // UI
+  uiBg:'rgba(20,15,30,0.92)', uiBorder:'#c9a877', uiText:'#fff', uiSpeaker:'#e8a0bf',
+  keyGray:'#555', keyGold:'#daa520', keyShine:'#ffd700',
+  bubbleBg:'#fff', bubbleText:'#2c2c2c', thoughtBg:'rgba(255,255,255,0.9)',
+  // Mini-game
+  cardBack:'#1a1025', cardBorder:'#c9a877', cardFront:'#faf7f2',
+  cookBg:'#f5efe7', cookCorrect:'#4caf50', cookWrong:'#ff5252',
+  puzzleBg:'#2d1f3d',
+};
+
+// ============================================================
+// SECTION 3: TILE TYPES
+// ============================================================
+const TILE={
+  GRASS:0,PATH:1,WALL:2,FLOOR_W:3,FLOOR_T:4,DOOR:5,DOOR_LOCK:6,
+  TABLE:7,CHAIR:8,SOFA:9,COUNTER:10,OVEN:11,TREE:12,FLOWER:13,
+  BUSH:14,WATER:15,FENCE:16,CARPET:17,SHELF:18,BED:19,LAMP:20,
+  SIGN:21,PUZZLE_SPOT:22,WINDOW:23,ROOF:24,BUILDING:25,DOOR_EXT:26,
+  WALL_TOP:27,COUNTER_FRONT:28,DISPLAY:29,STOOL:30,BENCH:31,FOUNTAIN:32,
+  EMPTY:33,WALL_SIDE:34
+};
+const WALKABLE=new Set([TILE.GRASS,TILE.PATH,TILE.FLOOR_W,TILE.FLOOR_T,TILE.CARPET,TILE.DOOR,TILE.DOOR_EXT,TILE.PUZZLE_SPOT,TILE.EMPTY,TILE.FLOWER]);
+
+// ============================================================
+// SECTION 4: MAP DATA
+// ============================================================
+function tileFromChar(c){
+  const m={'#':TILE.WALL,'.':TILE.FLOOR_W,',':TILE.FLOOR_T,'G':TILE.GRASS,'P':TILE.PATH,
+    'D':TILE.DOOR,'X':TILE.DOOR_LOCK,'T':TILE.TABLE,'c':TILE.CHAIR,'S':TILE.SOFA,
+    'O':TILE.OVEN,'L':TILE.SHELF,'~':TILE.CARPET,'F':TILE.FLOWER,'t':TILE.TREE,
+    'B':TILE.BUSH,'W':TILE.WATER,'f':TILE.FENCE,'s':TILE.SIGN,'R':TILE.ROOF,
+    'E':TILE.DOOR_EXT,'b':TILE.BUILDING,'w':TILE.WINDOW,'C':TILE.COUNTER,
+    'n':TILE.WALL_TOP,'M':TILE.COUNTER_FRONT,'V':TILE.DISPLAY,'u':TILE.STOOL,
+    'H':TILE.BENCH,'Q':TILE.FOUNTAIN,' ':TILE.EMPTY,'Z':TILE.WALL_SIDE};
+  return m[c]!=null?m[c]:TILE.GRASS;
+}
+function parseMap(rows){
+  return rows.map(r=>[...r].map(tileFromChar));
+}
+
+const MAPS={
+  home:{
+    tiles:parseMap([
+      '##w###w###w#########',
+      '#..................#',
+      '#.SS...........LL..#',
+      '#.SS....~~.........#',
+      '#.......~~....TT...#',
+      '#.......~~....cc...#',
+      '#..................#',
+      '#..................#',
+      '#..............#####',
+      '#..............X   #',
+      '#..............#####',
+      '#..................#',
+      '#..................#',
+      '######.DD.##########',
+      '####################',
+    ]),
+    playerStart:{x:5,y:7},
+    npcs:[],
+    doors:[
+      {x:7,y:13,target:'town',sx:10,sy:1,dir:'down'},
+      {x:8,y:13,target:'town',sx:10,sy:1,dir:'down'},
+    ],
+    interactables:[
+      {x:14,y:9,type:'pantry',id:'pantry_door'}
+    ],
+    callBubble:{x:14,y:8,text:'Rafa! Vem cá!'}
+  },
+  town:{
+    tiles:parseMap([
+      'GGGGGGGGGGGGGGGGGttG',
+      'GGGGGGGGGGPGGGGGGttG',
+      'GRRRRGGGGGPGGRRRRGtG',
+      'GbwwbGGGGGPGGbwwbGGG',
+      'GbbEbGFFGGPGGbbEbGGG',
+      'GPPPPPPPPPPPPPPPPPsG',
+      'GPGGGGGGGGGGGGGGGGgG',
+      'GPGGGGGGGGGGGGGGGGG',
+      'GPGGGGGttGGGHHGGGGG',
+      'GPGGGGGttGGGGGGGGGG',
+      'GPGGGGGGGGGQQGGGGtG',
+      'GPPPPPPPPGGQQGGGGGGG',
+      'GGGGGGGGPGGGGGGGGtG',
+      'GGGGGGGGPGGGGGGGttG',
+      'GGRRRRGDPGGGGGGGGGGG',
+    ]),
+    playerStart:{x:10,y:1},
+    npcs:[],
+    doors:[
+      {x:8,y:14,target:'home',sx:7,sy:12,dir:'up'},
+      {x:4,y:4,target:'duda_house',sx:9,sy:12,dir:'up'},
+      {x:14,y:4,target:'aquarius',sx:10,sy:13,dir:'up'},
+      {x:1,y:11,target:'plaza',sx:18,sy:7,dir:'left'},
+    ],
+    interactables:[
+      {x:17,y:5,type:'sign',text:'→ Praça'}
+    ]
+  },
+  duda_house:{
+    tiles:parseMap([
+      '##w####w####w#######',
+      '#..................#',
+      '#..................#',
+      '#.LL...............#',
+      '#..................#',
+      '#..................#',
+      '#..................#',
+      '#..................#',
+      '#..................#',
+      '#..................#',
+      '#..................#',
+      '#..................#',
+      '#..................#',
+      '########.DD.########',
+      '####################',
+    ]),
+    playerStart:{x:9,y:12},
+    npcs:[{id:'duda',x:10,y:5,dir:'down',char:'duda'}],
+    doors:[
+      {x:9,y:13,target:'town',sx:4,sy:3,dir:'down'},
+      {x:10,y:13,target:'town',sx:4,sy:3,dir:'down'},
+    ],
+    interactables:[]
+  },
+  aquarius:{
+    tiles:parseMap([
+      '##w####w####w#######',
+      '#.CCCCCCCCCCCC.....#',
+      '#..................#',
+      '#..................#',
+      '#..................#',
+      '#...uu.............#',
+      '#...uu.............#',
+      '#..................#',
+      '#..................#',
+      '#..................#',
+      '#..................#',
+      '#..................#',
+      '#..................#',
+      '#########.DD.#######',
+      '####################',
+    ]),
+    playerStart:{x:10,y:13},
+    npcs:[{id:'sra',x:8,y:2,dir:'down',char:'sra_aquarius'}],
+    doors:[
+      {x:10,y:13,target:'town',sx:14,sy:3,dir:'down'},
+      {x:11,y:13,target:'town',sx:14,sy:3,dir:'down'},
+    ],
+    interactables:[]
+  },
+  plaza:{
+    tiles:parseMap([
+      'tGGGGGGGGGGGGGGGGGGt',
+      'GGGGGGGGGGGGGGGGGGGt',
+      'GGGGGGGGGGGGGGGGGGGt',
+      'GGGGGGGGPPPPGGGGGGGt',
+      'GGFFGGGPssssGGGGFGGG',
+      'GGFGGGPGssssGGGGGGGG',
+      'GGGGGPGGGGGGGGGGGGtG',
+      'PPPPPPGGGGGGGGGGGGPPP',
+      'GGGGGPGGGGGGGGGGGGtG',
+      'GGGGGPGGGGGGGGGGGGGGG',
+      'GGGGGPGGttGGGGGGGGtG',
+      'GGGGGPGGGGGGGGGGGGtG',
+      'GGGGGPGGGGGGGGGGGGtG',
+      'GGGGGPGGttGGGGFGGGGG',
+      'GGGGGPGGGGGGGGGGGGtG',
+    ]),
+    playerStart:{x:18,y:7},
+    npcs:[],
+    doors:[
+      {x:19,y:7,target:'town',sx:1,sy:11,dir:'right'},
+    ],
+    interactables:[
+      {x:8,y:4,type:'puzzle',id:'puzzle_spot'},
+      {x:9,y:4,type:'puzzle',id:'puzzle_spot'},
+      {x:10,y:4,type:'puzzle',id:'puzzle_spot'},
+      {x:11,y:4,type:'puzzle',id:'puzzle_spot'},
+      {x:8,y:5,type:'puzzle',id:'puzzle_spot'},
+      {x:9,y:5,type:'puzzle',id:'puzzle_spot'},
+      {x:10,y:5,type:'puzzle',id:'puzzle_spot'},
+      {x:11,y:5,type:'puzzle',id:'puzzle_spot'},
+    ]
+  }
+};
+
+// fix any maps that have inconsistent row lengths
+Object.values(MAPS).forEach(m=>{
+  m.tiles.forEach((row,i)=>{
+    while(row.length<COLS) row.push(TILE.GRASS);
+    if(row.length>COLS) m.tiles[i]=row.slice(0,COLS);
+  });
+  while(m.tiles.length<ROWS) m.tiles.push(new Array(COLS).fill(TILE.GRASS));
+});
+
+// ============================================================
+// SECTION 5: CHARACTER DATA
+// ============================================================
+const CHARS={
+  rafa:{skin:C.rafaSkin,hair:C.rafaHair,top:C.rafaTop,pants:C.rafaPants,shoe:C.rafaShoe,hairLong:true,small:true},
+  romulo:{skin:C.romSkin,hair:C.romHair,top:C.romShirt,pants:C.romPants,shoe:C.romShoe,hairLong:false,big:true},
+  duda:{skin:C.dudaSkin,hair:C.dudaHair,top:C.dudaShirt,pants:C.dudaPants,shoe:C.dudaShoe,hairLong:false,short:true},
+  sra_aquarius:{skin:C.sraSkin,hair:C.sraHair,top:C.sraDress,pants:C.sraDress,shoe:C.sraShoe,hairLong:false,apron:true,old:true},
+};
+
+// ============================================================
+// SECTION 6: GAME STATE
+// ============================================================
+const state={
+  screen:'password',
+  map:'home',
+  player:{x:5,y:7,dir:'down',moving:false,progress:0,tx:5,ty:7,anim:0,animTimer:0},
+  keys:[false,false,false],
+  introPhase:0,
+  completed:{memory:false,cooking:false,puzzle:false},
+  dialogue:null,
+  dialogueQueue:[],
+  transition:null,
+  bubbleTimer:0,
+  showBubble:true,
+  interactCooldown:0,
+  endingPhase:0,
+  endingTimer:0,
+  // mini-game states
+  memoryState:null,
+  cookingState:null,
+  puzzleState:null,
+  musicPlaying:false,
+  justEnteredMap:false,
+};
+
+// ============================================================
+// SECTION 7: AUDIO SYSTEM
+// ============================================================
+let audioCtx=null;
+const audio={
+  init(){
+    if(audioCtx) return;
+    audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+  },
+  resume(){if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume()},
+  note(freq,dur=0.1,type='square',vol=0.08,delay=0){
+    if(!audioCtx)return;
+    const o=audioCtx.createOscillator();
+    const g=audioCtx.createGain();
+    o.type=type;o.frequency.value=freq;
+    g.gain.setValueAtTime(vol,audioCtx.currentTime+delay);
+    g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+delay+dur);
+    o.connect(g);g.connect(audioCtx.destination);
+    o.start(audioCtx.currentTime+delay);o.stop(audioCtx.currentTime+delay+dur+0.05);
+  },
+  sfxStep(){this.note(200+Math.random()*100,0.05,'triangle',0.03)},
+  sfxInteract(){this.note(523,0.08,'square',0.06);this.note(659,0.08,'square',0.06,0.08)},
+  sfxDialogue(){this.note(400+Math.random()*200,0.03,'square',0.04)},
+  sfxCardFlip(){this.note(440,0.06,'sine',0.05)},
+  sfxMatch(){this.note(523,0.1,'square',0.07);this.note(659,0.1,'square',0.07,0.1);this.note(784,0.15,'square',0.07,0.2)},
+  sfxWrong(){this.note(200,0.2,'sawtooth',0.06);this.note(150,0.3,'sawtooth',0.05,0.15)},
+  sfxKey(){
+    [523,659,784,1047].forEach((f,i)=>this.note(f,0.15,'square',0.08,i*0.1));
+  },
+  sfxDoorOpen(){this.note(150,0.3,'triangle',0.06);this.note(200,0.4,'triangle',0.04,0.2)},
+  sfxCook(){this.note(600,0.08,'sine',0.06);this.note(800,0.1,'sine',0.05,0.08)},
+  sfxPuzzle(){this.note(440,0.1,'sine',0.06);this.note(550,0.12,'sine',0.05,0.08)},
+  sfxEnvelope(){this.note(330,0.2,'triangle',0.06);this.note(440,0.15,'triangle',0.05,0.15);this.note(550,0.2,'triangle',0.06,0.25)},
+  // simple music loop
+  musicInterval:null,
+  melodyNotes:[
+    392,440,523,587,523,440,392,330,
+    392,440,523,659,587,523,440,392,
+    330,392,440,523,440,392,330,294,
+    330,392,440,392,330,294,262,294
+  ],
+  melodyIdx:0,
+  startMusic(){
+    if(this.musicInterval)return;
+    this.melodyIdx=0;
+    this.musicInterval=setInterval(()=>{
+      const f=this.melodyNotes[this.melodyIdx%this.melodyNotes.length];
+      this.note(f,0.3,'triangle',0.04);
+      this.note(f/2,0.35,'sine',0.02);
+      this.melodyIdx++;
+    },350);
+  },
+  stopMusic(){if(this.musicInterval){clearInterval(this.musicInterval);this.musicInterval=null}},
+  startEndingMusic(){
+    this.stopMusic();
+    const notes=[262,330,392,523,392,330,262,330,392,523,659,523,392,330,262,294,330,392,440,523,587,659,784,659,523,440,392,330,262];
+    let i=0;
+    this.musicInterval=setInterval(()=>{
+      if(i>=notes.length){clearInterval(this.musicInterval);this.musicInterval=null;return}
+      this.note(notes[i],0.5,'sine',0.06);
+      this.note(notes[i]/2,0.6,'sine',0.03);
+      i++;
+    },500);
+  }
+};
+
+// ============================================================
+// SECTION 8: INPUT SYSTEM
+// ============================================================
+const input={keys:{},justPressed:{},
+  init(){
+    document.addEventListener('keydown',e=>{
+      if(!this.keys[e.key])this.justPressed[e.key]=true;
+      this.keys[e.key]=true;
+      if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
+    });
+    document.addEventListener('keyup',e=>{this.keys[e.key]=false});
+    // mobile
+    const bind=(id,key)=>{
+      const el=document.getElementById(id);
+      if(!el)return;
+      el.addEventListener('touchstart',e=>{e.preventDefault();this.keys[key]=true;this.justPressed[key]=true},{passive:false});
+      el.addEventListener('touchend',e=>{e.preventDefault();this.keys[key]=false},{passive:false});
+      el.addEventListener('mousedown',()=>{this.keys[key]=true;this.justPressed[key]=true});
+      el.addEventListener('mouseup',()=>{this.keys[key]=false});
+    };
+    bind('btn-up','ArrowUp');bind('btn-down','ArrowDown');
+    bind('btn-left','ArrowLeft');bind('btn-right','ArrowRight');
+    bind('btn-action',' ');
+  },
+  update(){this.justPressed={}}
+};
+
+// ============================================================
+// SECTION 9: TILE RENDERING
+// ============================================================
+function drawTile(ctx,type,x,y){
+  const s=T;
+  switch(type){
+    case TILE.GRASS:
+      ctx.fillStyle=C.grass1;ctx.fillRect(x,y,s,s);
+      ctx.fillStyle=C.grass2;
+      ctx.fillRect(x+3,y+8,1,3);ctx.fillRect(x+10,y+4,1,4);ctx.fillRect(x+7,y+11,1,2);
+      break;
+    case TILE.PATH:
+      ctx.fillStyle=C.path;ctx.fillRect(x,y,s,s);
+      ctx.fillStyle=C.pathDark;
+      ctx.fillRect(x+2,y+6,2,2);ctx.fillRect(x+11,y+12,3,2);
+      break;
+    case TILE.WALL:case TILE.WALL_TOP:case TILE.WALL_SIDE:
+      ctx.fillStyle=C.wallInt;ctx.fillRect(x,y,s,s);
+      ctx.fillStyle=C.wallIntDark;ctx.fillRect(x,y+s-2,s,2);ctx.fillRect(x,y,s,1);
+      break;
+    case TILE.FLOOR_W:
+      ctx.fillStyle=C.floorWood;ctx.fillRect(x,y,s,s);
+      ctx.fillStyle=C.floorWoodLine;
+      ctx.fillRect(x,y+7,s,1);ctx.fillRect(x+8,y,1,s);
+      break;
+    case TILE.FLOOR_T:
+      ctx.fillStyle=C.floorTile;ctx.fillRect(x,y,s,s);
+      ctx.fillStyle=C.floorTileLine;
+      ctx.fillRect(x,y+7,s,1);ctx.fillRect(x+7,y,1,s);
+      break;
+    case TILE.DOOR:case TILE.DOOR_EXT:
+      ctx.fillStyle=C.floorWood;ctx.fillRect(x,y,s,s);
+      ctx.fillStyle=C.door;ctx.fillRect(x+2,y,s-4,s);
+      ctx.fillStyle=C.doorKnob;ctx.fillRect(x+10,y+7,2,2);
+      break;
+    case TILE.DOOR_LOCK:
+      ctx.fillStyle=C.wallInt;ctx.fillRect(x,y,s,s);
+      ctx.fillStyle=C.doorLocked;ctx.fillRect(x+2,y,s-4,s);
+      ctx.fillStyle=C.lockGold;
+      ctx.fillRect(x+5,y+4,2,3);ctx.fillRect(x+9,y+4,2,3);ctx.fillRect(x+5,y+10,2,3);
+      ctx.fillStyle='#ffd700';ctx.fillRect(x+6,y+7,4,2);
+      break;
+    case TILE.TABLE:
+      ctx.fillStyle=C.floorWood;ctx.fillRect(x,y,s,s);
+      ctx.fillStyle=C.tableTop;ctx.fillRect(x,y+2,s,6);
+      ctx.fillStyle=C.tableLeg;
+      ctx.fillRect(x+1,y+8,2,6);ctx.fillRect(x+s-3,y+8,2,6);
+      break;
+    case TILE.CHAIR:
+      ctx.fillStyle=C.floorWood;ctx.fillRect(x,y,s,s);
+      ctx.fillStyle=C.tableLeg;ctx.fillRect(x+3,y+2,s-6,4);
+      ctx.fillRect(x+4,y+6,2,8);ctx.fillRect(x+s-6,y+6,2,8);
+      break;
+    case TILE.SOFA:
+      ctx.fillStyle=C.floorWood;ctx.fillRect(x,y,s,s);
+      ctx.fillStyle=C.sofa;ctx.fillRect(x,y+2,s,s-2);
+      ctx.fillStyle=C.sofaCushion;ctx.fillRect(x+2,y+4,s-4,s-6);
+      break;
+    case TILE.COUNTER:
+      ctx.fillStyle=C.floorTile;ctx.fillRect(x,y,s,s);
+      ctx.fillStyle=C.counter;ctx.fillRect(x,y,s,s);
+      ctx.fillStyle=C.counterTop;ctx.fillRect(x,y,s,3);
+      break;
+    case TILE.OVEN:
+      ctx.fillStyle=C.floorTile;ctx.fillRect(x,y,s,s);
+      ctx.fillStyle=C.oven;ctx.fillRect(x+1,y+1,s-2,s-2);
+      ctx.fillStyle=C.ovenDoor;ctx.fillRect(x+3,y+4,s-6,s-6);
+      ctx.fillStyle=C.ovenGlow;ctx.fillRect(x+5,y+6,s-10,s-10);
+      break;
+    case TILE.TREE:
+      ctx.fillStyle=C.grass1;ctx.fillRect(x,y,s,s);
+      ctx.fillStyle=C.trunk;ctx.fillRect(x+6,y+8,4,8);
+      ctx.fillStyle=C.tree1;ctx.fillRect(x+2,y,12,10);
+      ctx.fillStyle=C.tree2;ctx.fillRect(x+4,y+2,8,6);
+      break;
+    case TILE.FLOWER:
+      ctx.fillStyle=C.grass1;ctx.fillRect(x,y,s,s);
+      ctx.fillStyle=C.flower1;ctx.fillRect(x+3,y+4,3,3);
+      ctx.fillStyle=C.flower3;ctx.fillRect(x+9,y+8,3,3);
+      ctx.fillStyle=C.flower2;ctx.fillRect(x+6,y+11,3,3);
+      break;
+    case TILE.BUSH:
+      ctx.fillStyle=C.grass1;ctx.fillRect(x,y,s,s);
+      ctx.fillStyle=C.bush;ctx.fillRect(x+1,y+4,s-2,s-4);
+      ctx.fillStyle=C.bushLight;ctx.fillRect(x+3,y+5,s-6,s-8);
+      break;
+    case TILE.WATER:
+      ctx.fillStyle=C.water;ctx.fillRect(x,y,s,s);
+      ctx.fillStyle=C.waterLight;
+      ctx.fillRect(x+2,y+4+Math.sin(Date.now()/500+x)*2,6,2);
+      break;
+    case TILE.FENCE:
+      ctx.fillStyle=C.grass1;ctx.fillRect(x,y,s,s);
+      ctx.fillStyle=C.fence;ctx.fillRect(x+2,y+4,2,s-4);ctx.fillRect(x+s-4,y+4,2,s-4);
+      ctx.fillRect(x,y+6,s,2);ctx.fillRect(x,y+11,s,2);
+      break;
+    case TILE.CARPET:
+      ctx.fillStyle=C.floorWood;ctx.fillRect(x,y,s,s);
+      ctx.fillStyle=C.carpet;ctx.fillRect(x,y,s,s);
+      ctx.fillStyle=C.carpetPattern;
+      ctx.fillRect(x+2,y+2,s-4,s-4);
+      break;
+    case TILE.SHELF:
+      ctx.fillStyle=C.wallInt;ctx.fillRect(x,y,s,s);
+      ctx.fillStyle=C.shelf;ctx.fillRect(x+1,y+2,s-2,3);ctx.fillRect(x+1,y+8,s-2,3);
+      ctx.fillStyle=C.shelfItem;
+      ctx.fillRect(x+3,y+0,3,2);ctx.fillRect(x+9,y+0,3,2);
+      ctx.fillRect(x+2,y+5,4,3);ctx.fillRect(x+10,y+5,3,3);
+      break;
+    case TILE.SIGN:
+      ctx.fillStyle=C.grass1;ctx.fillRect(x,y,s,s);
+      ctx.fillStyle=C.fence;ctx.fillRect(x+7,y+6,2,s-6);
+      ctx.fillStyle=C.sign;ctx.fillRect(x+2,y+2,s-4,6);
+      ctx.fillStyle=C.signText;ctx.fillRect(x+4,y+4,s-8,2);
+      break;
+    case TILE.PUZZLE_SPOT:
+      ctx.fillStyle=C.grass1;ctx.fillRect(x,y,s,s);
+      ctx.fillStyle=C.path;ctx.fillRect(x+1,y+1,s-2,s-2);
+      ctx.fillStyle=C.pathDark;
+      ctx.fillRect(x+1,y+1,s-2,1);ctx.fillRect(x+1,y+1,1,s-2);
+      ctx.fillRect(x+1,y+s-2,s-2,1);ctx.fillRect(x+s-2,y+1,1,s-2);
+      break;
+    case TILE.WINDOW:
+      ctx.fillStyle=C.wallInt;ctx.fillRect(x,y,s,s);
+      ctx.fillStyle=C.windowFrame;ctx.fillRect(x+3,y+2,s-6,s-6);
+      ctx.fillStyle=C.windowGlass;ctx.fillRect(x+4,y+3,s-8,s-8);
+      ctx.fillStyle=C.windowFrame;ctx.fillRect(x+7,y+3,2,s-8);
+      break;
+    case TILE.ROOF:
+      ctx.fillStyle=C.roof;ctx.fillRect(x,y,s,s);
+      ctx.fillStyle=C.roofDark;ctx.fillRect(x,y+s-3,s,3);
+      break;
+    case TILE.BUILDING:
+      ctx.fillStyle=C.building;ctx.fillRect(x,y,s,s);
+      ctx.fillStyle=C.buildingDark;ctx.fillRect(x,y+s-1,s,1);
+      break;
+    case TILE.STOOL:
+      ctx.fillStyle=C.floorTile;ctx.fillRect(x,y,s,s);
+      ctx.fillStyle=C.tableLeg;ctx.fillRect(x+4,y+4,8,4);
+      ctx.fillRect(x+5,y+8,2,6);ctx.fillRect(x+9,y+8,2,6);
+      break;
+    case TILE.BENCH:
+      ctx.fillStyle=C.grass1;ctx.fillRect(x,y,s,s);
+      ctx.fillStyle=C.fence;ctx.fillRect(x+1,y+6,s-2,4);
+      ctx.fillRect(x+2,y+10,3,4);ctx.fillRect(x+s-5,y+10,3,4);
+      break;
+    case TILE.FOUNTAIN:
+      ctx.fillStyle=C.grass1;ctx.fillRect(x,y,s,s);
+      ctx.fillStyle='#888';ctx.fillRect(x+1,y+1,s-2,s-2);
+      ctx.fillStyle=C.water;ctx.fillRect(x+3,y+3,s-6,s-6);
+      ctx.fillStyle=C.waterLight;ctx.fillRect(x+6,y+5,4,3);
+      break;
+    default:
+      ctx.fillStyle=C.floorWood;ctx.fillRect(x,y,s,s);
+  }
+}
+
+// ============================================================
+// SECTION 10: CHARACTER RENDERING
+// ============================================================
+function drawCharSprite(ctx,charId,px,py,dir,animFrame){
+  const ch=CHARS[charId];if(!ch)return;
+  const x=px,y=py-(ch.big?6:ch.small?2:4);
+  const h=ch.big?22:ch.small?18:20;
+  const w=ch.big?14:12;
+  const ox=(T-w)/2;
+  const legAnim=(animFrame%2===0)?0:1;
+
+  // Shadow
+  ctx.fillStyle='rgba(0,0,0,0.15)';
+  ctx.beginPath();
+  ctx.ellipse(px+T/2,py+T-1,w/2,3,0,0,Math.PI*2);
+  ctx.fill();
+
+  // Shoes
+  ctx.fillStyle=ch.shoe;
+  const footY=py+T-3;
+  if(dir==='left'){
+    ctx.fillRect(px+ox+1-legAnim,footY,4,3);ctx.fillRect(px+ox+w-5+legAnim,footY,4,3);
+  }else if(dir==='right'){
+    ctx.fillRect(px+ox+1+legAnim,footY,4,3);ctx.fillRect(px+ox+w-5-legAnim,footY,4,3);
+  }else{
+    ctx.fillRect(px+ox+1,footY-legAnim,4,3);ctx.fillRect(px+ox+w-5,footY+legAnim,4,3);
+  }
+
+  // Pants/Legs
+  ctx.fillStyle=ch.pants;
+  const legTop=py+T-8;
+  ctx.fillRect(px+ox+1,legTop,4,6);ctx.fillRect(px+ox+w-5,legTop,4,6);
+  // Crotch connect
+  ctx.fillRect(px+ox+1,legTop,w-2,2);
+
+  // Body/Top
+  ctx.fillStyle=ch.top;
+  const bodyTop=y+h-14;
+  const bodyH=7;
+  ctx.fillRect(px+ox,bodyTop,w,bodyH);
+
+  // Apron for Sra. Aquarius
+  if(ch.apron){
+    ctx.fillStyle=C.sraApron;
+    ctx.fillRect(px+ox+2,bodyTop+2,w-4,bodyH+3);
+    ctx.fillStyle=ch.top;
+    ctx.fillRect(px+ox+2,bodyTop+2,w-4,1);
+  }
+
+  // Arms
+  ctx.fillStyle=ch.top;
+  if(dir==='left'){
+    ctx.fillRect(px+ox-2,bodyTop+1,3,5);
+    ctx.fillStyle=ch.skin;ctx.fillRect(px+ox-2,bodyTop+5,3,2);
+  }else if(dir==='right'){
+    ctx.fillRect(px+ox+w-1,bodyTop+1,3,5);
+    ctx.fillStyle=ch.skin;ctx.fillRect(px+ox+w-1,bodyTop+5,3,2);
+  }else{
+    ctx.fillRect(px+ox-2,bodyTop+1,3,5);
+    ctx.fillRect(px+ox+w-1,bodyTop+1,3,5);
+    ctx.fillStyle=ch.skin;
+    ctx.fillRect(px+ox-2,bodyTop+5,3,2);
+    ctx.fillRect(px+ox+w-1,bodyTop+5,3,2);
+  }
+
+  // Head
+  const headW=ch.big?10:8;
+  const headH=ch.big?9:7;
+  const headX=px+T/2-headW/2;
+  const headY=y+2+(ch.big?0:1);
+  ctx.fillStyle=ch.skin;
+  ctx.fillRect(headX,headY,headW,headH);
+
+  // Blush
+  ctx.fillStyle=C.blush+'40';
+  ctx.fillRect(headX+1,headY+headH-3,2,1);
+  ctx.fillRect(headX+headW-3,headY+headH-3,2,1);
+
+  // Eyes
+  ctx.fillStyle=C.eye;
+  if(dir==='up'){
+    // no eyes when facing up
+  }else if(dir==='left'){
+    ctx.fillRect(headX+1,headY+3,2,2);ctx.fillRect(headX+headW/2-1,headY+3,2,2);
+  }else if(dir==='right'){
+    ctx.fillRect(headX+headW/2,headY+3,2,2);ctx.fillRect(headX+headW-3,headY+3,2,2);
+  }else{
+    ctx.fillRect(headX+2,headY+3,2,2);ctx.fillRect(headX+headW-4,headY+3,2,2);
+  }
+
+  // Mouth
+  if(dir!=='up'){
+    ctx.fillStyle=C.mouth;
+    ctx.fillRect(headX+headW/2-1,headY+headH-2,3,1);
+  }
+
+  // Hair
+  ctx.fillStyle=ch.hair;
+  if(ch.hairLong){
+    // Long hair (Rafa)
+    ctx.fillRect(headX-1,headY-2,headW+2,4);
+    ctx.fillRect(headX-1,headY-2,2,headH+6);
+    ctx.fillRect(headX+headW-1,headY-2,2,headH+6);
+    if(dir==='down'||dir==='left'||dir==='right'){
+      ctx.fillRect(headX-2,headY+2,2,headH+4);
+      ctx.fillRect(headX+headW,headY+2,2,headH+4);
+    }
+    if(dir==='up'){
+      ctx.fillRect(headX-2,headY,headW+4,3);
+      ctx.fillRect(headX-2,headY,2,headH+8);
+      ctx.fillRect(headX+headW,headY,2,headH+8);
+    }
+  }else if(ch.old){
+    // Elderly bun
+    ctx.fillRect(headX,headY-2,headW,3);
+    ctx.fillRect(headX+2,headY-4,headW-4,3);
+    ctx.fillRect(headX+headW-2,headY-1,2,2);
+  }else if(ch.short){
+    // Short hair (Duda)
+    ctx.fillRect(headX-1,headY-2,headW+2,4);
+    ctx.fillRect(headX-1,headY-2,1,headH-1);
+    ctx.fillRect(headX+headW,headY-2,1,headH-1);
+  }else{
+    // Regular hair (Rômulo)
+    ctx.fillRect(headX-1,headY-2,headW+2,5);
+    ctx.fillRect(headX-1,headY-2,2,headH-2);
+    ctx.fillRect(headX+headW-1,headY-2,2,headH-2);
+    // Curly bits
+    ctx.fillRect(headX+1,headY-3,3,2);
+    ctx.fillRect(headX+headW-4,headY-3,3,2);
+  }
+}
+
+// ============================================================
+// SECTION 11: RENDERING
+// ============================================================
+const canvas=document.getElementById('game-canvas');
+const ctx=canvas.getContext('2d');
+ctx.imageSmoothingEnabled=false;
+
+function resizeCanvas(){
+  const ratio=W/H;
+  let cw=window.innerWidth,ch=window.innerHeight;
+  if(cw/ch>ratio){cw=ch*ratio}else{ch=cw/ratio}
+  canvas.style.width=cw+'px';canvas.style.height=ch+'px';
+}
+window.addEventListener('resize',resizeCanvas);
+
+function getMap(){return MAPS[state.map]}
+
+function renderMap(){
+  const m=getMap();if(!m)return;
+  for(let ry=0;ry<ROWS;ry++){
+    for(let rx=0;rx<COLS;rx++){
+      drawTile(ctx,m.tiles[ry][rx],rx*T,ry*T);
+    }
+  }
+}
+
+function getPlayerPixelPos(){
+  if(!state.player.moving)return{x:state.player.x*T,y:state.player.y*T};
+  const dx=state.player.tx-state.player.x;
+  const dy=state.player.ty-state.player.y;
+  const p=state.player.progress/T;
+  return{x:(state.player.x+dx*p)*T,y:(state.player.y+dy*p)*T};
+}
+
+function renderPlayer(){
+  const pos=getPlayerPixelPos();
+  drawCharSprite(ctx,'rafa',pos.x,pos.y,state.player.dir,state.player.anim);
+}
+
+function renderNPCs(){
+  const m=getMap();if(!m||!m.npcs)return;
+  m.npcs.forEach(npc=>{
+    drawCharSprite(ctx,npc.char,npc.x*T,npc.y*T,npc.dir,0);
+  });
+}
+
+// ============================================================
+// SECTION 12: HUD (Keys Display)
+// ============================================================
+function renderHUD(){
+  if(state.introPhase<4)return;
+  for(let i=0;i<3;i++){
+    const kx=W-52+i*17, ky=5;
+    // Key background circle
+    ctx.fillStyle='rgba(0,0,0,0.4)';
+    ctx.beginPath();ctx.arc(kx+6,ky+8,8,0,Math.PI*2);ctx.fill();
+    // Key icon
+    const col=state.keys[i]?C.keyGold:C.keyGray;
+    ctx.fillStyle=col;
+    // Key head (circle)
+    ctx.beginPath();ctx.arc(kx+6,ky+5,3,0,Math.PI*2);ctx.fill();
+    // Key shaft
+    ctx.fillRect(kx+5,ky+7,2,7);
+    // Key teeth
+    ctx.fillRect(kx+7,ky+10,2,2);
+    ctx.fillRect(kx+7,ky+13,2,1);
+    // Shine on gold keys
+    if(state.keys[i]){
+      ctx.fillStyle=C.keyShine;
+      ctx.fillRect(kx+4,ky+3,1,2);
+    }
+  }
+}
+
+// ============================================================
+// SECTION 13: BUBBLE SYSTEM
+// ============================================================
+function renderBubbles(){
+  const m=getMap();
+  if(state.map==='home'&&state.introPhase<2&&state.showBubble){
+    // Speech bubble near pantry door
+    const bx=14*T, by=7*T;
+    const bobY=Math.sin(Date.now()/400)*2;
+    drawBubble(ctx,bx-30,by-22+bobY,'Rafa! Vem cá!',false);
+  }
+}
+
+function drawBubble(ctx,x,y,text,isThought){
+  ctx.font='7px "Press Start 2P"';
+  const tw=ctx.measureText(text).width;
+  const bw=tw+10,bh=16;
+  const bx=Math.max(2,Math.min(x,W-bw-2));
+
+  ctx.fillStyle=isThought?C.thoughtBg:C.bubbleBg;
+  ctx.strokeStyle='#888';ctx.lineWidth=1;
+
+  // Rounded rect
+  const r=4;
+  ctx.beginPath();
+  ctx.moveTo(bx+r,y);ctx.lineTo(bx+bw-r,y);ctx.arc(bx+bw-r,y+r,r,-Math.PI/2,0);
+  ctx.lineTo(bx+bw,y+bh-r);ctx.arc(bx+bw-r,y+bh-r,r,0,Math.PI/2);
+  ctx.lineTo(bx+r,y+bh);ctx.arc(bx+r,y+bh-r,r,Math.PI/2,Math.PI);
+  ctx.lineTo(bx,y+r);ctx.arc(bx+r,y+r,r,Math.PI,Math.PI*1.5);
+  ctx.fill();ctx.stroke();
+
+  // Tail
+  if(isThought){
+    ctx.fillStyle=C.thoughtBg;
+    ctx.beginPath();ctx.arc(bx+bw/2,y+bh+4,3,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.arc(bx+bw/2+3,y+bh+9,2,0,Math.PI*2);ctx.fill();ctx.stroke();
+  }else{
+    ctx.fillStyle=C.bubbleBg;
+    ctx.beginPath();ctx.moveTo(bx+bw/2-3,y+bh);ctx.lineTo(bx+bw/2,y+bh+6);ctx.lineTo(bx+bw/2+3,y+bh);ctx.fill();
+    ctx.beginPath();ctx.moveTo(bx+bw/2-3,y+bh);ctx.lineTo(bx+bw/2,y+bh+6);ctx.lineTo(bx+bw/2+3,y+bh);ctx.stroke();
+  }
+
+  ctx.fillStyle=C.bubbleText;
+  ctx.fillText(text,bx+5,y+11);
+}
+
+// ============================================================
+// SECTION 14: DIALOGUE SYSTEM
+// ============================================================
+function startDialogue(lines){
+  state.dialogueQueue=lines.slice();
+  nextDialogueLine();
+}
+
+function nextDialogueLine(){
+  if(state.dialogueQueue.length===0){
+    state.dialogue=null;
+    return;
+  }
+  const line=state.dialogueQueue.shift();
+  state.dialogue={
+    speaker:line.speaker||'',
+    text:line.text||'',
+    charIdx:0,
+    timer:0,
+    isThought:line.isThought||false,
+    done:false,
+    onEnd:line.onEnd||null,
+    portrait:line.portrait||null
+  };
+}
+
+function updateDialogue(){
+  if(!state.dialogue)return;
+  const d=state.dialogue;
+  if(!d.done){
+    d.timer++;
+    if(d.timer%2===0&&d.charIdx<d.text.length){
+      d.charIdx++;
+      if(d.charIdx%3===0)audio.sfxDialogue();
+    }
+    if(d.charIdx>=d.text.length)d.done=true;
+  }
+  if(input.justPressed[' ']||input.justPressed['Enter']||input.justPressed['e']){
+    if(!d.done){
+      d.charIdx=d.text.length;d.done=true;
+    }else{
+      if(d.onEnd)d.onEnd();
+      nextDialogueLine();
+    }
+  }
+}
+
+function renderDialogue(){
+  if(!state.dialogue)return;
+  const d=state.dialogue;
+  const bx=8, by=H-58, bw=W-16, bh=52;
+
+  // Background
+  ctx.fillStyle=C.uiBg;
+  ctx.fillRect(bx,by,bw,bh);
+  ctx.strokeStyle=C.uiBorder;ctx.lineWidth=2;
+  ctx.strokeRect(bx,by,bw,bh);
+
+  // Speaker name
+  if(d.speaker){
+    ctx.fillStyle=C.uiSpeaker;
+    ctx.font='7px "Press Start 2P"';
+    ctx.fillText(d.speaker,bx+8,by+12);
+  }
+
+  // Text
+  const visibleText=d.text.substring(0,d.charIdx);
+  ctx.fillStyle=C.uiText;
+  ctx.font='7px "Press Start 2P"';
+
+  // Word wrap
+  const maxW=bw-20;
+  const words=visibleText.split(' ');
+  let line='', lineY=d.speaker?by+25:by+16;
+  words.forEach(word=>{
+    const test=line+word+' ';
+    if(ctx.measureText(test).width>maxW&&line.length>0){
+      ctx.fillText(line.trim(),bx+10,lineY);
+      line=word+' ';lineY+=11;
+    }else{line=test}
+  });
+  if(line.trim())ctx.fillText(line.trim(),bx+10,lineY);
+
+  // Advance indicator
+  if(d.done){
+    const blinkOn=Math.floor(Date.now()/400)%2===0;
+    if(blinkOn){
+      ctx.fillStyle=C.uiBorder;
+      ctx.fillText('▼',bx+bw-18,by+bh-6);
+    }
+  }
+
+  // Thought bubble styling
+  if(d.isThought){
+    ctx.fillStyle='rgba(200,160,220,0.1)';
+    ctx.fillRect(bx+1,by+1,bw-2,bh-2);
+  }
+}
+
+// ============================================================
+// SECTION 15: MOVEMENT & INTERACTION
+// ============================================================
+function isWalkable(x,y){
+  const m=getMap();if(!m)return false;
+  if(x<0||x>=COLS||y<0||y>=ROWS)return false;
+  const tile=m.tiles[y][x];
+  // Check NPC collision
+  if(m.npcs){
+    for(const npc of m.npcs){
+      if(npc.x===x&&npc.y===y)return false;
+    }
+  }
+  return WALKABLE.has(tile);
+}
+
+function updatePlayer(){
+  if(state.dialogue||state.transition||state.screen!=='game')return;
+  if(state.interactCooldown>0)state.interactCooldown--;
+
+  if(state.player.moving){
+    state.player.progress+=MOVE_SPD;
+    state.player.animTimer++;
+    state.player.anim=Math.floor(state.player.animTimer/4)%4;
+    if(state.player.progress>=T){
+      state.player.x=state.player.tx;
+      state.player.y=state.player.ty;
+      state.player.moving=false;
+      state.player.progress=0;
+      state.player.anim=0;
+      state.player.animTimer=0;
+      checkDoors();
+    }
+  }else{
+    let dx=0,dy=0;
+    if(input.keys['ArrowUp']||input.keys['w']||input.keys['W']){dy=-1;state.player.dir='up'}
+    else if(input.keys['ArrowDown']||input.keys['s']||input.keys['S']){dy=1;state.player.dir='down'}
+    else if(input.keys['ArrowLeft']||input.keys['a']||input.keys['A']){dx=-1;state.player.dir='left'}
+    else if(input.keys['ArrowRight']||input.keys['d']||input.keys['D']){dx=1;state.player.dir='right'}
+
+    if(dx!==0||dy!==0){
+      const nx=state.player.x+dx, ny=state.player.y+dy;
+      if(isWalkable(nx,ny)){
+        state.player.tx=nx;state.player.ty=ny;
+        state.player.moving=true;state.player.progress=0;
+        audio.sfxStep();
+      }
+    }
+
+    // Interaction
+    if((input.justPressed[' ']||input.justPressed['Enter']||input.justPressed['e'])&&state.interactCooldown<=0){
+      tryInteract();
+    }
+  }
+}
+
+function getFacingTile(){
+  const d={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};
+  const dd=d[state.player.dir];
+  return{x:state.player.x+dd.x,y:state.player.y+dd.y};
+}
+
+function tryInteract(){
+  const ft=getFacingTile();
+  const m=getMap();if(!m)return;
+  state.interactCooldown=10;
+
+  // Check NPC interaction
+  if(m.npcs){
+    for(const npc of m.npcs){
+      if(npc.x===ft.x&&npc.y===ft.y){
+        interactNPC(npc);return;
+      }
+    }
+  }
+
+  // Check interactables
+  if(m.interactables){
+    for(const obj of m.interactables){
+      if(obj.x===ft.x&&obj.y===ft.y){
+        interactObject(obj);return;
+      }
+    }
+  }
+
+  // Check locked door interaction
+  if(ft.x>=0&&ft.x<COLS&&ft.y>=0&&ft.y<ROWS){
+    const tile=m.tiles[ft.y][ft.x];
+    if(tile===TILE.DOOR_LOCK){
+      interactPantry();return;
+    }
+  }
+
+  // Check sign
+  const signInters=m.interactables?.filter(o=>o.type==='sign'&&o.x===ft.x&&o.y===ft.y);
+  if(signInters&&signInters.length>0){
+    startDialogue([{speaker:'',text:signInters[0].text}]);
+  }
+}
+
+function interactNPC(npc){
+  audio.sfxInteract();
+  if(npc.id==='duda'){
+    if(state.completed.memory){
+      startDialogue([{speaker:'Duda',text:'Vai lá salvar o Rômulo! Boa sorte! 😄'}]);
+    }else{
+      startDialogue([
+        {speaker:'Duda',text:'Rafa! Imagino que você quer uma das chaves pra destrancar aquela despensa super complexa na casa de vocês.'},
+        {speaker:'Duda',text:'Tudo bem, eu te dou a minha quando você conseguir ganhar nesse jogo da memória!'},
+        {speaker:'Duda',text:'Bora jogar?',onEnd:()=>{startMemoryGame()}}
+      ]);
+    }
+  }else if(npc.id==='sra'){
+    if(state.completed.cooking){
+      startDialogue([{speaker:'Sra. Aquarius',text:'Obrigada pela ajuda, querida! Ficou uma delícia! 🍫'}]);
+    }else{
+      startDialogue([
+        {speaker:'Sra. Aquarius',text:'Ah, querida! Que bom que apareceu!'},
+        {speaker:'Sra. Aquarius',text:'Estou tentando fazer uma Bomba de Chocolate com Morango, mas minhas mãos não ajudam mais...'},
+        {speaker:'Sra. Aquarius',text:'Me ajude a preparar e eu te dou a chave que o Rômulo deixou aqui!'},
+        {speaker:'Sra. Aquarius',text:'Preste atenção na receita: primeiro a MASSA, depois o CHOCOLATE e por último o MORANGO!',onEnd:()=>{startCookingGame()}}
+      ]);
+    }
+  }
+}
+
+function interactObject(obj){
+  audio.sfxInteract();
+  if(obj.type==='pantry'||obj.id==='pantry_door'){
+    interactPantry();
+  }else if(obj.type==='puzzle'){
+    if(state.completed.puzzle){
+      startDialogue([{speaker:'',text:'O puzzle já está completo! A chave já é sua.'}]);
+    }else{
+      startDialogue([
+        {speaker:'',text:'Tem peças de um puzzle espalhadas aqui... Monte a imagem para revelar a chave!'},
+        {speaker:'',text:'Vamos lá!',onEnd:()=>{startPuzzleGame()}}
+      ]);
+    }
+  }else if(obj.type==='sign'){
+    startDialogue([{speaker:'',text:obj.text}]);
+  }
+}
+
+function interactPantry(){
+  if(state.introPhase<2){
+    // First interaction - intro dialogue
+    state.introPhase=2;
+    state.showBubble=false;
+    audio.sfxInteract();
+    startDialogue([
+      {speaker:'Rômulo',text:'Amor! Que bom que você veio!'},
+      {speaker:'Rômulo',text:'Então... eu tava descendo pra pegar uma coisinha especial de Dia dos Namorados pra você...'},
+      {speaker:'Rômulo',text:'Mas quando eu tava na escada, esbarrei em alguma coisa e essa porta estranhamente complexa fechou atrás de mim!'},
+      {speaker:'Rômulo',text:'Agora eu tô preso aqui dentro! 😰'},
+      {speaker:'Rômulo',text:'Preciso que você encontre as 3 chaves pra destrancar essa porta maluca!'},
+      {speaker:'Rômulo',text:'Acho que a Duda tem uma... e talvez na Aquarius e na Praça também...'},
+      {speaker:'Rafa',text:'Ele é tão estabanadinho...',isThought:true,onEnd:()=>{
+        state.introPhase=4;
+      }}
+    ]);
+  }else if(state.keys[0]&&state.keys[1]&&state.keys[2]){
+    // All keys collected - ending!
+    startEnding();
+  }else{
+    const collected=state.keys.filter(k=>k).length;
+    startDialogue([
+      {speaker:'Rômulo',text:`Você já tem ${collected} de 3 chaves! Continue procurando!`},
+      {speaker:'Rômulo',text:'Eu tô aqui te esperando! 💪'}
+    ]);
+  }
+}
+
+// ============================================================
+// SECTION 16: MAP TRANSITIONS
+// ============================================================
+function checkDoors(){
+  const m=getMap();if(!m||!m.doors)return;
+  for(const door of m.doors){
+    if(state.player.x===door.x&&state.player.y===door.y){
+      transitionToMap(door.target,door.sx,door.sy,door.dir);
+      return;
+    }
+  }
+}
+
+function transitionToMap(mapId,sx,sy,dir){
+  state.transition={phase:0,target:mapId,sx,sy,dir:dir||'down',timer:0};
+}
+
+function updateTransition(){
+  if(!state.transition)return;
+  const t=state.transition;
+  t.timer++;
+  if(t.phase===0){
+    // Fade out
+    if(t.timer>=15){
+      state.map=t.target;
+      state.player.x=t.sx;state.player.y=t.sy;
+      state.player.tx=t.sx;state.player.ty=t.sy;
+      state.player.dir=t.dir||'down';
+      state.player.moving=false;state.player.progress=0;
+      t.phase=1;t.timer=0;
+    }
+  }else{
+    // Fade in
+    if(t.timer>=15){state.transition=null}
+  }
+}
+
+function renderTransition(){
+  if(!state.transition)return;
+  const t=state.transition;
+  let alpha;
+  if(t.phase===0){alpha=t.timer/15}
+  else{alpha=1-t.timer/15}
+  ctx.fillStyle=`rgba(0,0,0,${Math.min(1,Math.max(0,alpha))})`;
+  ctx.fillRect(0,0,W,H);
+}
+
+// ============================================================
+// SECTION 17: MINI-GAME — MEMORY
+// ============================================================
+function startMemoryGame(){
+  state.screen='memory';
+  const items=['nachos','aliancas','cruz','polonia'];
+  let cards=[];
+  items.forEach((item,i)=>{cards.push({id:i,item,matched:false});cards.push({id:i,item,matched:false})});
+  // Shuffle
+  for(let i=cards.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [cards[i],cards[j]]=[cards[j],cards[i]];
+  }
+  state.memoryState={cards,flipped:[],matched:0,total:4,locked:false,win:false,winTimer:0};
+}
+
+function drawMemoryCard(ctx,card,x,y,w,h,flipped){
+  if(card.matched){
+    // Matched - show dimmed
+    ctx.fillStyle='rgba(76,175,80,0.2)';ctx.fillRect(x,y,w,h);
+    ctx.strokeStyle='#4caf50';ctx.lineWidth=2;ctx.strokeRect(x,y,w,h);
+    drawCardIcon(ctx,card.item,x,y,w,h,0.4);
+    return;
+  }
+  if(flipped){
+    // Face up
+    ctx.fillStyle=C.cardFront;ctx.fillRect(x,y,w,h);
+    ctx.strokeStyle=C.cardBorder;ctx.lineWidth=2;ctx.strokeRect(x,y,w,h);
+    drawCardIcon(ctx,card.item,x,y,w,h,1);
+  }else{
+    // Face down
+    ctx.fillStyle=C.cardBack;ctx.fillRect(x,y,w,h);
+    ctx.strokeStyle=C.cardBorder;ctx.lineWidth=2;ctx.strokeRect(x,y,w,h);
+    // Pattern
+    ctx.fillStyle=C.cardBorder+'40';
+    for(let py=y+4;py<y+h-4;py+=6){
+      for(let px=x+4;px<x+w-4;px+=6){
+        ctx.fillRect(px,py,3,3);
+      }
+    }
+    ctx.fillStyle=C.cardBorder;
+    ctx.font='10px "Press Start 2P"';
+    ctx.fillText('?',x+w/2-5,y+h/2+4);
+  }
+}
+
+function drawCardIcon(ctx,item,x,y,w,h,alpha){
+  const cx=x+w/2, cy=y+h/2;
+  ctx.globalAlpha=alpha;
+  switch(item){
+    case 'nachos':
+      // Triangle nachos
+      ctx.fillStyle='#e8b445';
+      ctx.beginPath();ctx.moveTo(cx-15,cy+10);ctx.lineTo(cx,cy-12);ctx.lineTo(cx+15,cy+10);ctx.fill();
+      ctx.fillStyle='#d4a030';
+      ctx.beginPath();ctx.moveTo(cx-10,cy+10);ctx.lineTo(cx,cy-5);ctx.lineTo(cx+10,cy+10);ctx.fill();
+      // Cheese drizzle
+      ctx.fillStyle='#f0c040';
+      ctx.fillRect(cx-8,cy-2,4,3);ctx.fillRect(cx+2,cy+2,5,3);ctx.fillRect(cx-4,cy+5,3,3);
+      // Jalapeño
+      ctx.fillStyle='#4caf50';
+      ctx.fillRect(cx+5,cy-4,4,4);
+      break;
+    case 'aliancas':
+      // Two silver rings
+      ctx.strokeStyle='#c0c0c0';ctx.lineWidth=3;
+      ctx.beginPath();ctx.arc(cx-6,cy,10,0,Math.PI*2);ctx.stroke();
+      ctx.beginPath();ctx.arc(cx+6,cy,10,0,Math.PI*2);ctx.stroke();
+      // Stones
+      ctx.fillStyle='#add8e6';ctx.fillRect(cx-8,cy-10,4,3);
+      ctx.fillStyle='#e0e0e0';
+      for(let i=0;i<4;i++) ctx.fillRect(cx+2+i*3,cy-10,2,2);
+      break;
+    case 'cruz':
+      // Cross
+      ctx.fillStyle='#8b6344';
+      ctx.fillRect(cx-3,cy-14,6,28);ctx.fillRect(cx-10,cy-6,20,6);
+      ctx.fillStyle='#a07850';
+      ctx.fillRect(cx-2,cy-13,4,26);ctx.fillRect(cx-9,cy-5,18,4);
+      // Glow
+      ctx.fillStyle='#ffd70040';
+      ctx.beginPath();ctx.arc(cx,cy-2,12,0,Math.PI*2);ctx.fill();
+      break;
+    case 'polonia':
+      // Polish flag
+      ctx.fillStyle='#fff';ctx.fillRect(cx-16,cy-10,32,10);
+      ctx.fillStyle='#dc143c';ctx.fillRect(cx-16,cy,32,10);
+      ctx.strokeStyle='#666';ctx.lineWidth=1;ctx.strokeRect(cx-16,cy-10,32,20);
+      break;
+  }
+  ctx.globalAlpha=1;
+}
+
+let memoryClickHandler=null;
+
+function updateMemoryGame(){
+  if(!state.memoryState)return;
+  const ms=state.memoryState;
+  if(ms.win){
+    ms.winTimer++;
+    if(ms.winTimer>60){
+      state.screen='game';
+      state.keys[0]=true;
+      audio.sfxKey();
+      state.completed.memory=true;
+      canvas.removeEventListener('click',memoryClickHandler);
+      startDialogue([
+        {speaker:'Duda',text:'Parabéns! Você tem uma memória incrível! 🎉'},
+        {speaker:'Duda',text:'Aqui está a sua chave! 🔑'},
+        {speaker:'Duda',text:'Boa sorte com as outras! Vai lá salvar o Rômulo 😄'}
+      ]);
+    }
+  }
+}
+
+function renderMemoryGame(){
+  if(!state.memoryState)return;
+  const ms=state.memoryState;
+  // Background
+  ctx.fillStyle='#1a1025';ctx.fillRect(0,0,W,H);
+
+  // Title
+  ctx.fillStyle=C.uiSpeaker;ctx.font='8px "Press Start 2P"';
+  ctx.fillText('Jogo da Memória',W/2-60,20);
+
+  // Cards grid (4x2)
+  const cw=60,ch=70,gap=8;
+  const totalW=4*(cw+gap)-gap;
+  const startX=(W-totalW)/2;
+  const startY=40;
+
+  ms.cards.forEach((card,i)=>{
+    const col=i%4,row=Math.floor(i/4);
+    const cx=startX+col*(cw+gap);
+    const cy=startY+row*(ch+gap);
+    const isFlipped=ms.flipped.includes(i)||card.matched;
+    drawMemoryCard(ctx,card,cx,cy,cw,ch,isFlipped);
+  });
+
+  if(ms.win){
+    ctx.fillStyle='rgba(0,0,0,0.5)';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#ffd700';ctx.font='12px "Press Start 2P"';
+    ctx.fillText('Parabéns! 🔑',W/2-60,H/2);
+  }
+
+  // Instruction
+  if(!ms.win){
+    ctx.fillStyle='rgba(255,255,255,0.5)';ctx.font='6px "Press Start 2P"';
+    ctx.fillText('Clique nas cartas para encontrar os pares!',W/2-100,H-15);
+  }
+}
+
+function setupMemoryClicks(){
+  if(memoryClickHandler)canvas.removeEventListener('click',memoryClickHandler);
+  memoryClickHandler=function(e){
+    if(state.screen!=='memory'||!state.memoryState||state.memoryState.locked||state.memoryState.win)return;
+    const ms=state.memoryState;
+    const rect=canvas.getBoundingClientRect();
+    const scaleX=W/rect.width, scaleY=H/rect.height;
+    const mx=(e.clientX-rect.left)*scaleX;
+    const my=(e.clientY-rect.top)*scaleY;
+
+    const cw=60,ch=70,gap=8;
+    const totalW=4*(cw+gap)-gap;
+    const startX=(W-totalW)/2;
+    const startY=40;
+
+    ms.cards.forEach((card,i)=>{
+      if(card.matched||ms.flipped.includes(i))return;
+      const col=i%4,row=Math.floor(i/4);
+      const cx=startX+col*(cw+gap);
+      const cy=startY+row*(ch+gap);
+      if(mx>=cx&&mx<=cx+cw&&my>=cy&&my<=cy+ch){
+        audio.sfxCardFlip();
+        ms.flipped.push(i);
+        if(ms.flipped.length===2){
+          ms.locked=true;
+          const c1=ms.cards[ms.flipped[0]];
+          const c2=ms.cards[ms.flipped[1]];
+          if(c1.id===c2.id){
+            setTimeout(()=>{
+              c1.matched=true;c2.matched=true;
+              ms.matched++;ms.flipped=[];ms.locked=false;
+              audio.sfxMatch();
+              if(ms.matched>=ms.total)ms.win=true;
+            },500);
+          }else{
+            setTimeout(()=>{
+              ms.flipped=[];ms.locked=false;
+              audio.sfxWrong();
+            },800);
+          }
+        }
+      }
+    });
+  };
+  canvas.addEventListener('click',memoryClickHandler);
+}
+
+// ============================================================
+// SECTION 18: MINI-GAME — COOKING
+// ============================================================
+function startCookingGame(){
+  state.screen='cooking';
+  const correct=['massa','chocolate','morango'];
+  const wrong=['kiwi','tamara','pizza','hamburguer','fusilli'];
+  const allItems=[...correct,...wrong];
+  // Shuffle display order
+  for(let i=allItems.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [allItems[i],allItems[j]]=[allItems[j],allItems[i]];
+  }
+  state.cookingState={
+    items:allItems,
+    correct,
+    currentStep:0,
+    lives:3,
+    win:false,lose:false,
+    feedback:null,feedbackTimer:0,
+    winTimer:0,
+  };
+  setupCookingClicks();
+}
+
+function getIngredientLabel(item){
+  const labels={massa:'Massa',chocolate:'Chocolate',morango:'Morango',kiwi:'Kiwi',tamara:'Tâmara',pizza:'Pizza',hamburguer:'Hambúrguer',fusilli:'Fusilli'};
+  return labels[item]||item;
+}
+
+function drawIngredientIcon(ctx,item,x,y,s){
+  const cx=x+s/2,cy=y+s/2;
+  switch(item){
+    case 'massa':
+      ctx.fillStyle='#e8c97a';
+      ctx.fillRect(cx-12,cy-8,24,16);
+      ctx.fillStyle='#d4b86a';
+      ctx.fillRect(cx-10,cy-6,20,12);
+      ctx.fillStyle='#c4a85a';
+      for(let i=0;i<3;i++) ctx.fillRect(cx-8+i*7,cy-4,5,8);
+      break;
+    case 'chocolate':
+      ctx.fillStyle='#5c3d2e';
+      ctx.fillRect(cx-12,cy-10,24,20);
+      ctx.fillStyle='#4a2d1e';
+      ctx.fillRect(cx-12,cy,24,2);ctx.fillRect(cx,cy-10,2,20);
+      ctx.fillStyle='#6b4c34';
+      ctx.fillRect(cx-10,cy-8,8,7);ctx.fillRect(cx+2,cy-8,10,7);
+      break;
+    case 'morango':
+      ctx.fillStyle='#e53935';
+      ctx.beginPath();ctx.moveTo(cx,cy-10);ctx.lineTo(cx+10,cy+2);ctx.lineTo(cx,cy+12);ctx.lineTo(cx-10,cy+2);ctx.fill();
+      ctx.fillStyle='#4caf50';ctx.fillRect(cx-4,cy-13,8,5);
+      ctx.fillStyle='#ffeb3b';
+      ctx.fillRect(cx-3,cy-4,2,2);ctx.fillRect(cx+2,cy,2,2);ctx.fillRect(cx-5,cy+2,2,2);ctx.fillRect(cx+4,cy+4,2,2);
+      break;
+    case 'kiwi':
+      ctx.fillStyle='#8bc34a';
+      ctx.beginPath();ctx.arc(cx,cy,11,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#c8e6c9';
+      ctx.beginPath();ctx.arc(cx,cy,7,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#33691e';
+      for(let a=0;a<6;a++){
+        const ax=cx+Math.cos(a*Math.PI/3)*4;
+        const ay=cy+Math.sin(a*Math.PI/3)*4;
+        ctx.fillRect(ax-1,ay-1,2,2);
+      }
+      break;
+    case 'tamara':
+      ctx.fillStyle='#5d4037';
+      ctx.beginPath();ctx.ellipse(cx,cy,7,11,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#4e342e';
+      ctx.fillRect(cx-2,cy-8,4,3);
+      break;
+    case 'pizza':
+      ctx.fillStyle='#e8c97a';
+      ctx.beginPath();ctx.moveTo(cx,cy-12);ctx.lineTo(cx+14,cy+10);ctx.lineTo(cx-14,cy+10);ctx.fill();
+      ctx.fillStyle='#e53935';
+      ctx.beginPath();ctx.moveTo(cx,cy-6);ctx.lineTo(cx+10,cy+8);ctx.lineTo(cx-10,cy+8);ctx.fill();
+      ctx.fillStyle='#ffeb3b';
+      ctx.fillRect(cx-3,cy-2,4,4);ctx.fillRect(cx+2,cy+3,4,4);
+      break;
+    case 'hamburguer':
+      ctx.fillStyle='#e8a040';
+      ctx.beginPath();ctx.ellipse(cx,cy-6,12,6,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#6d4c2e';ctx.fillRect(cx-11,cy-2,22,6);
+      ctx.fillStyle='#4caf50';ctx.fillRect(cx-10,cy+2,20,3);
+      ctx.fillStyle='#e8a040';
+      ctx.beginPath();ctx.ellipse(cx,cy+7,12,4,0,0,Math.PI*2);ctx.fill();
+      break;
+    case 'fusilli':
+      ctx.fillStyle='#e8c97a';
+      for(let i=0;i<4;i++){
+        const fy=cy-10+i*6;
+        ctx.beginPath();
+        ctx.moveTo(cx-8,fy);ctx.quadraticCurveTo(cx,fy-4,cx+8,fy);
+        ctx.quadraticCurveTo(cx,fy+4,cx-8,fy);
+        ctx.fill();
+      }
+      break;
+  }
+}
+
+let cookingClickHandler=null;
+function setupCookingClicks(){
+  if(cookingClickHandler)canvas.removeEventListener('click',cookingClickHandler);
+  cookingClickHandler=function(e){
+    if(state.screen!=='cooking'||!state.cookingState)return;
+    const cs=state.cookingState;
+    if(cs.win||cs.lose||cs.feedback)return;
+
+    const rect=canvas.getBoundingClientRect();
+    const scaleX=W/rect.width,scaleY=H/rect.height;
+    const mx=(e.clientX-rect.left)*scaleX;
+    const my=(e.clientY-rect.top)*scaleY;
+
+    const cols=4, iw=55, ih=65, gap=8;
+    const rows=Math.ceil(cs.items.length/cols);
+    const totalW=cols*(iw+gap)-gap;
+    const startX=(W-totalW)/2;
+    const startY=80;
+
+    cs.items.forEach((item,i)=>{
+      const col=i%cols,row=Math.floor(i/cols);
+      const ix=startX+col*(iw+gap);
+      const iy=startY+row*(ih+gap);
+      if(mx>=ix&&mx<=ix+iw&&my>=iy&&my<=iy+ih){
+        if(item===cs.correct[cs.currentStep]){
+          audio.sfxCook();
+          cs.currentStep++;
+          cs.feedback={type:'correct',text:'Certo! ✅'};
+          cs.feedbackTimer=30;
+          if(cs.currentStep>=cs.correct.length){
+            cs.win=true;cs.winTimer=0;
+          }
+        }else{
+          audio.sfxWrong();
+          cs.lives--;
+          if(cs.lives<=0){
+            cs.lose=true;
+            cs.feedback={type:'wrong',text:'Ops! Tente de novo...'};
+          }else{
+            cs.feedback={type:'wrong',text:`Ops! Não é esse! ❌ (${cs.lives} ❤️)`};
+          }
+          cs.feedbackTimer=40;
+        }
+      }
+    });
+  };
+  canvas.addEventListener('click',cookingClickHandler);
+}
+
+function updateCookingGame(){
+  if(!state.cookingState)return;
+  const cs=state.cookingState;
+  if(cs.feedbackTimer>0)cs.feedbackTimer--;
+  if(cs.feedbackTimer===0)cs.feedback=null;
+
+  if(cs.win){
+    cs.winTimer++;
+    if(cs.winTimer>60){
+      state.screen='game';
+      state.keys[1]=true;
+      audio.sfxKey();
+      state.completed.cooking=true;
+      canvas.removeEventListener('click',cookingClickHandler);
+      startDialogue([
+        {speaker:'Sra. Aquarius',text:'Ficou perfeito, querida! Que delícia! 🍫🍓'},
+        {speaker:'Sra. Aquarius',text:'Aqui está a chave! 🔑'},
+        {speaker:'Sra. Aquarius',text:'Obrigada pela ajuda! Agora vai, sua aventura te espera!'}
+      ]);
+    }
+  }
+  if(cs.lose&&cs.feedbackTimer===0){
+    // Restart
+    cs.currentStep=0;cs.lives=3;cs.lose=false;
+  }
+}
+
+function renderCookingGame(){
+  if(!state.cookingState)return;
+  const cs=state.cookingState;
+  ctx.fillStyle=C.cookBg;ctx.fillRect(0,0,W,H);
+
+  // Title
+  ctx.fillStyle='#5c3d2e';ctx.font='8px "Press Start 2P"';
+  ctx.fillText('Bomba de Chocolate',W/2-72,16);
+  ctx.fillText('com Morango',W/2-44,28);
+
+  // Recipe steps
+  ctx.font='7px "Press Start 2P"';
+  const steps=['1. Massa','2. Chocolate','3. Morango'];
+  steps.forEach((s,i)=>{
+    ctx.fillStyle=i<cs.currentStep?'#4caf50':(i===cs.currentStep?'#e8a0bf':'#999');
+    const prefix=i<cs.currentStep?'✅ ':'  ';
+    ctx.fillText(prefix+s,20,48+i*12);
+  });
+
+  // Lives
+  ctx.fillStyle='#e53935';ctx.font='8px "Press Start 2P"';
+  ctx.fillText('❤️'.repeat(cs.lives),W-60,48);
+
+  // Ingredients grid
+  const cols=4,iw=55,ih=65,gap=8;
+  const totalW=cols*(iw+gap)-gap;
+  const startX=(W-totalW)/2;
+  const startY=80;
+
+  cs.items.forEach((item,i)=>{
+    const col=i%cols,row=Math.floor(i/cols);
+    const ix=startX+col*(iw+gap);
+    const iy=startY+row*(ih+gap);
+
+    ctx.fillStyle='#fff';ctx.fillRect(ix,iy,iw,ih);
+    ctx.strokeStyle=C.cardBorder;ctx.lineWidth=1;ctx.strokeRect(ix,iy,iw,ih);
+
+    drawIngredientIcon(ctx,item,ix,iy-5,iw);
+
+    ctx.fillStyle='#2c2c2c';ctx.font='5px "Press Start 2P"';
+    const label=getIngredientLabel(item);
+    const lw=ctx.measureText(label).width;
+    ctx.fillText(label,ix+(iw-lw)/2,iy+ih-5);
+  });
+
+  // Feedback
+  if(cs.feedback){
+    ctx.fillStyle=cs.feedback.type==='correct'?'rgba(76,175,80,0.9)':'rgba(244,67,54,0.9)';
+    ctx.fillRect(W/2-80,H/2-15,160,30);
+    ctx.fillStyle='#fff';ctx.font='7px "Press Start 2P"';
+    const fw=ctx.measureText(cs.feedback.text).width;
+    ctx.fillText(cs.feedback.text,W/2-fw/2,H/2+3);
+  }
+
+  if(cs.win){
+    ctx.fillStyle='rgba(0,0,0,0.5)';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#ffd700';ctx.font='12px "Press Start 2P"';
+    ctx.fillText('Delícia! 🔑',W/2-50,H/2);
+  }
+
+  ctx.fillStyle='rgba(0,0,0,0.4)';ctx.font='6px "Press Start 2P"';
+  ctx.fillText('Clique nos ingredientes na ordem!',W/2-85,H-8);
+}
+
+// ============================================================
+// SECTION 19: MINI-GAME — PUZZLE
+// ============================================================
+let puzzleImg=null;
+let puzzleImgLoaded=false;
+
+function loadPuzzleImage(){
+  puzzleImg=new Image();
+  puzzleImg.onload=()=>{puzzleImgLoaded=true};
+  puzzleImg.onerror=()=>{puzzleImgLoaded=false};
+  puzzleImg.src='assets/game/puzzle_photo.jpg';
+}
+
+function startPuzzleGame(){
+  state.screen='puzzle';
+  // 4 pieces in 2x2 grid
+  const pieces=[
+    {id:0,correctSlot:0,currentSlot:-1,label:'↖'},
+    {id:1,correctSlot:1,currentSlot:-1,label:'↗'},
+    {id:2,correctSlot:2,currentSlot:-1,label:'↙'},
+    {id:3,correctSlot:3,currentSlot:-1,label:'↘'},
+  ];
+  // Shuffle piece positions (as available pieces on the side)
+  const shuffled=[0,1,2,3];
+  for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}
+  pieces.forEach((p,i)=>p.displayOrder=shuffled[i]);
+
+  state.puzzleState={
+    pieces,
+    slots:[null,null,null,null], // which piece id is in each slot
+    selectedPiece:null,
+    win:false,winTimer:0,
+  };
+  setupPuzzleClicks();
+}
+
+let puzzleClickHandler=null;
+function setupPuzzleClicks(){
+  if(puzzleClickHandler)canvas.removeEventListener('click',puzzleClickHandler);
+  puzzleClickHandler=function(e){
+    if(state.screen!=='puzzle'||!state.puzzleState||state.puzzleState.win)return;
+    const ps=state.puzzleState;
+    const rect=canvas.getBoundingClientRect();
+    const scaleX=W/rect.width,scaleY=H/rect.height;
+    const mx=(e.clientX-rect.left)*scaleX;
+    const my=(e.clientY-rect.top)*scaleY;
+
+    const slotSize=60;
+    const gridX=(W-slotSize*2-8)/2;
+    const gridY=50;
+
+    // Check if clicking a slot
+    for(let s=0;s<4;s++){
+      const sx=gridX+(s%2)*(slotSize+8);
+      const sy=gridY+Math.floor(s/2)*(slotSize+8);
+      if(mx>=sx&&mx<=sx+slotSize&&my>=sy&&my<=sy+slotSize){
+        if(ps.selectedPiece!==null){
+          // Try to place piece
+          if(ps.slots[s]===null){
+            const piece=ps.pieces[ps.selectedPiece];
+            if(piece.correctSlot===s){
+              ps.slots[s]=ps.selectedPiece;
+              piece.currentSlot=s;
+              audio.sfxPuzzle();
+              ps.selectedPiece=null;
+              // Check win
+              if(ps.slots.every(sl=>sl!==null)){
+                ps.win=true;ps.winTimer=0;
+              }
+            }else{
+              audio.sfxWrong();
+              ps.selectedPiece=null;
+            }
+          }
+        }else if(ps.slots[s]!==null){
+          // Pick up piece from slot
+          const pid=ps.slots[s];
+          ps.pieces[pid].currentSlot=-1;
+          ps.slots[s]=null;
+          ps.selectedPiece=pid;
+        }
+        return;
+      }
+    }
+
+    // Check if clicking a piece from the side panel
+    const panelX=gridX+slotSize*2+24;
+    const panelY=50;
+    const pieceH=32;
+    const available=ps.pieces.filter(p=>p.currentSlot===-1).sort((a,b)=>a.displayOrder-b.displayOrder);
+    available.forEach((piece,i)=>{
+      const py=panelY+i*(pieceH+6);
+      if(mx>=panelX&&mx<=panelX+50&&my>=py&&my<=py+pieceH){
+        if(ps.selectedPiece===piece.id){
+          ps.selectedPiece=null;
+        }else{
+          ps.selectedPiece=piece.id;
+          audio.sfxCardFlip();
+        }
+      }
+    });
+  };
+  canvas.addEventListener('click',puzzleClickHandler);
+}
+
+function updatePuzzleGame(){
+  if(!state.puzzleState)return;
+  const ps=state.puzzleState;
+  if(ps.win){
+    ps.winTimer++;
+    if(ps.winTimer>60){
+      state.screen='game';
+      state.keys[2]=true;
+      audio.sfxKey();
+      state.completed.puzzle=true;
+      canvas.removeEventListener('click',puzzleClickHandler);
+      startDialogue([
+        {speaker:'',text:'A imagem se formou! Uma lembrança linda de vocês dois... 💕'},
+        {speaker:'',text:'A última chave apareceu! 🔑'},
+        {speaker:'',text:'Todas as chaves coletadas! Hora de voltar pra casa! 🏠'}
+      ]);
+    }
+  }
+}
+
+function renderPuzzleGame(){
+  if(!state.puzzleState)return;
+  const ps=state.puzzleState;
+  ctx.fillStyle=C.puzzleBg;ctx.fillRect(0,0,W,H);
+
+  // Title
+  ctx.fillStyle=C.uiSpeaker;ctx.font='8px "Press Start 2P"';
+  ctx.fillText('Monte o Puzzle',W/2-55,20);
+  ctx.fillStyle='rgba(255,255,255,0.5)';ctx.font='6px "Press Start 2P"';
+  ctx.fillText('Clique na peça, depois no lugar certo',W/2-95,35);
+
+  const slotSize=60;
+  const gridX=(W-slotSize*2-8)/2-30;
+  const gridY=50;
+
+  // Draw slots
+  for(let s=0;s<4;s++){
+    const sx=gridX+(s%2)*(slotSize+8);
+    const sy=gridY+Math.floor(s/2)*(slotSize+8);
+
+    ctx.fillStyle='rgba(255,255,255,0.1)';ctx.fillRect(sx,sy,slotSize,slotSize);
+    ctx.strokeStyle=C.cardBorder;ctx.lineWidth=2;ctx.strokeRect(sx,sy,slotSize,slotSize);
+
+    if(ps.slots[s]!==null){
+      // Draw placed piece
+      const piece=ps.pieces[ps.slots[s]];
+      if(puzzleImgLoaded){
+        const srcX=(piece.id%2)*(puzzleImg.naturalWidth/2);
+        const srcY=Math.floor(piece.id/2)*(puzzleImg.naturalHeight/2);
+        ctx.drawImage(puzzleImg,srcX,srcY,puzzleImg.naturalWidth/2,puzzleImg.naturalHeight/2,sx+2,sy+2,slotSize-4,slotSize-4);
+      }else{
+        drawPuzzlePieceFallback(ctx,piece.id,sx,sy,slotSize);
+      }
+    }else{
+      // Empty slot indicator
+      ctx.fillStyle='rgba(255,255,255,0.2)';ctx.font='8px "Press Start 2P"';
+      ctx.fillText(String(s+1),sx+slotSize/2-4,sy+slotSize/2+3);
+    }
+  }
+
+  // Draw available pieces on the side
+  const panelX=gridX+slotSize*2+24;
+  const panelY=50;
+  const pieceH=32;
+  const available=ps.pieces.filter(p=>p.currentSlot===-1).sort((a,b)=>a.displayOrder-b.displayOrder);
+
+  ctx.fillStyle='rgba(255,255,255,0.5)';ctx.font='6px "Press Start 2P"';
+  ctx.fillText('Peças:',panelX,panelY-5);
+
+  available.forEach((piece,i)=>{
+    const py=panelY+i*(pieceH+6);
+    const selected=ps.selectedPiece===piece.id;
+    ctx.fillStyle=selected?'rgba(232,160,191,0.4)':'rgba(255,255,255,0.15)';
+    ctx.fillRect(panelX,py,50,pieceH);
+    ctx.strokeStyle=selected?C.uiSpeaker:C.cardBorder;
+    ctx.lineWidth=selected?2:1;
+    ctx.strokeRect(panelX,py,50,pieceH);
+
+    if(puzzleImgLoaded){
+      const srcX=(piece.id%2)*(puzzleImg.naturalWidth/2);
+      const srcY=Math.floor(piece.id/2)*(puzzleImg.naturalHeight/2);
+      ctx.drawImage(puzzleImg,srcX,srcY,puzzleImg.naturalWidth/2,puzzleImg.naturalHeight/2,panelX+2,py+2,46,pieceH-4);
+    }else{
+      drawPuzzlePieceFallback(ctx,piece.id,panelX,py,Math.min(50,pieceH));
+    }
+  });
+
+  if(ps.win){
+    ctx.fillStyle='rgba(0,0,0,0.6)';ctx.fillRect(0,0,W,H);
+    // Show complete image
+    const imgW=130,imgH=130;
+    const imgX=(W-imgW)/2,imgY=(H-imgH)/2-10;
+    if(puzzleImgLoaded){
+      ctx.drawImage(puzzleImg,imgX,imgY,imgW,imgH);
+    }
+    ctx.strokeStyle='#ffd700';ctx.lineWidth=3;ctx.strokeRect(imgX,imgY,imgW,imgH);
+    ctx.fillStyle='#ffd700';ctx.font='10px "Press Start 2P"';
+    ctx.fillText('Completo! 🔑',W/2-50,imgY+imgH+20);
+  }
+}
+
+function drawPuzzlePieceFallback(ctx,id,x,y,s){
+  // Draw a colored quadrant with pixel art of the couple
+  const colors=['#e8a0bf','#c97bb6','#a07850','#7b5ea7'];
+  ctx.fillStyle=colors[id];ctx.fillRect(x+2,y+2,s-4,s-4);
+  // Draw couple silhouette
+  ctx.fillStyle='rgba(0,0,0,0.2)';
+  if(id===0){// top-left: Rafa head
+    ctx.beginPath();ctx.arc(x+s/2+5,y+s-5,10,0,Math.PI*2);ctx.fill();
+  }else if(id===1){// top-right: Rômulo head
+    ctx.beginPath();ctx.arc(x+s/2-5,y+s-5,12,0,Math.PI*2);ctx.fill();
+  }else if(id===2){// bottom-left: Rafa body
+    ctx.fillRect(x+s/2-3,y+2,12,s-6);
+  }else{// bottom-right: Rômulo body
+    ctx.fillRect(x+2,y+2,14,s-6);
+  }
+  // Label
+  ctx.fillStyle='rgba(255,255,255,0.7)';ctx.font='7px "Press Start 2P"';
+  ctx.fillText(String(id+1),x+s/2-3,y+s/2+3);
+}
+
+// ============================================================
+// SECTION 20: ENDING SEQUENCE
+// ============================================================
+function startEnding(){
+  state.screen='ending';
+  state.endingPhase=0;
+  state.endingTimer=0;
+  audio.stopMusic();
+  audio.sfxDoorOpen();
+  startDialogue([
+    {speaker:'',text:'*As três chaves giram nas fechaduras...*'},
+    {speaker:'',text:'*A porta se abre lentamente...*',onEnd:()=>{
+      state.endingPhase=1;state.endingTimer=0;
+    }}
+  ]);
+}
+
+const LETTER_TEXT=`Meu amor,
+
+[Aqui vai a sua carta de amor para a Rafa]
+
+[Escreva do coração — conte o que ela significa pra você, relembre momentos especiais, fale sobre o futuro de vocês juntos]
+
+[Substitua todo este placeholder pelo seu texto real antes de publicar]
+
+Com todo o meu amor, para sempre.`;
+
+function updateEnding(){
+  state.endingTimer++;
+  if(state.endingPhase===1){
+    // Rômulo exits - show dialogue
+    if(state.endingTimer===1){
+      startDialogue([
+        {speaker:'Rômulo',text:'Finalmente! Achei que ia ficar lá pra sempre! 😅'},
+        {speaker:'Rômulo',text:'Mas... todo esse sufoco valeu a pena.'},
+        {speaker:'Rômulo',text:'Porque eu tinha ido pegar isso aqui pra você...'},
+        {speaker:'',text:'*Rômulo entrega um envelope com um selo de coração ❤️*',onEnd:()=>{
+          audio.sfxEnvelope();
+          state.endingPhase=2;state.endingTimer=0;
+        }}
+      ]);
+    }
+  }else if(state.endingPhase===2){
+    // Show letter
+    if(state.endingTimer===1){
+      showLetter();
+    }
+  }else if(state.endingPhase===3){
+    // Final cutscene
+    if(state.endingTimer===1)audio.startEndingMusic();
+  }
+}
+
+function showLetter(){
+  const overlay=document.getElementById('letter-overlay');
+  const textEl=document.getElementById('letter-text');
+  overlay.style.display='flex';
+  // Typewriter effect
+  let idx=0;
+  textEl.textContent='';
+  const timer=setInterval(()=>{
+    if(idx<LETTER_TEXT.length){
+      textEl.textContent+=LETTER_TEXT[idx];idx++;
+    }else{
+      clearInterval(timer);
+    }
+  },30);
+
+  document.getElementById('letter-continue').onclick=()=>{
+    clearInterval(timer);
+    overlay.style.display='none';
+    state.endingPhase=3;state.endingTimer=0;
+  };
+}
+
+function renderEnding(){
+  if(state.endingPhase<3){
+    // Render the home map with pantry open
+    renderMap();
+    // Draw Rômulo near the pantry if phase >= 1
+    if(state.endingPhase>=1){
+      drawCharSprite(ctx,'romulo',13*T,9*T,'down',Math.floor(state.endingTimer/8)%4);
+    }
+    renderPlayer();
+    renderDialogue();
+    return;
+  }
+
+  // Phase 3: Final cutscene
+  const t=state.endingTimer;
+
+  // Beautiful scene
+  // Sky gradient (panning up over time)
+  const skyOffset=Math.min(t*0.3,40);
+  const grad=ctx.createLinearGradient(0,0-skyOffset,0,H-skyOffset);
+  grad.addColorStop(0,'#1a0a2e');
+  grad.addColorStop(0.3,'#2d1b4e');
+  grad.addColorStop(0.5,'#e8a0bf');
+  grad.addColorStop(0.7,'#ff9a76');
+  grad.addColorStop(1,'#ffd700');
+  ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+
+  // Stars
+  if(t>30){
+    const starCount=Math.min(Math.floor((t-30)/2),50);
+    for(let i=0;i<starCount;i++){
+      const sx=(i*97+13)%W;
+      const sy=((i*53+7)%100)-skyOffset;
+      const blink=Math.sin(Date.now()/500+i)*0.5+0.5;
+      ctx.fillStyle=`rgba(255,255,255,${blink*0.8})`;
+      ctx.fillRect(sx,sy,2,2);
+    }
+  }
+
+  // Ground
+  const groundY=H-40+Math.min(skyOffset,20);
+  ctx.fillStyle='#2d5a1e';ctx.fillRect(0,groundY,W,H-groundY);
+  ctx.fillStyle='#3d7a2e';
+  for(let i=0;i<W;i+=8){
+    ctx.fillRect(i,groundY-2+Math.sin(i/10)*2,4,4);
+  }
+
+  // Flowers
+  if(t>20){
+    for(let i=0;i<15;i++){
+      const fx=(i*23+5)%W;
+      const fy=groundY+5+(i*7)%(H-groundY-10);
+      const fc=[C.flower1,C.flower2,C.flower3][i%3];
+      ctx.fillStyle=fc;
+      ctx.fillRect(fx,fy,3,3);
+      ctx.fillStyle='#4caf50';
+      ctx.fillRect(fx+1,fy+3,1,3);
+    }
+  }
+
+  // Characters standing together
+  const charY=groundY-20;
+  const charX=W/2;
+  if(t>10){
+    drawCharSprite(ctx,'rafa',charX-12,charY,'right',0);
+    drawCharSprite(ctx,'romulo',charX+4,charY,'left',0);
+  }
+
+  // Hearts floating up
+  if(t>60){
+    for(let i=0;i<8;i++){
+      const hx=W/2-40+((i*37)%80);
+      const startT=60+i*15;
+      if(t>startT){
+        const hy=charY-(t-startT)*0.8+Math.sin(t/10+i)*5;
+        if(hy>-20){
+          ctx.fillStyle=`rgba(232,160,191,${Math.max(0,1-(t-startT)/80)})`;
+          ctx.font='10px "Press Start 2P"';
+          ctx.fillText('❤️',hx,hy);
+        }
+      }
+    }
+  }
+
+  // Fireworks
+  if(t>100){
+    for(let i=0;i<5;i++){
+      const ft=t-100-i*20;
+      if(ft>0&&ft<30){
+        const fx=50+((i*67)%(W-100));
+        const fy=20+((i*41)%60);
+        const radius=ft*2;
+        const cols=['#ff6b8a','#ffd700','#e8a0bf','#87ceeb','#98fb98'];
+        ctx.fillStyle=cols[i%cols.length]+Math.max(0,Math.min(255,Math.floor(255*(1-ft/30)))).toString(16).padStart(2,'0');
+        for(let a=0;a<8;a++){
+          const px=fx+Math.cos(a*Math.PI/4)*radius;
+          const py=fy+Math.sin(a*Math.PI/4)*radius;
+          ctx.fillRect(px-1,py-1,3,3);
+        }
+      }
+    }
+  }
+
+  // Main message
+  if(t>80){
+    const msgAlpha=Math.min(1,(t-80)/30);
+    ctx.globalAlpha=msgAlpha;
+    ctx.fillStyle='#fff';ctx.font='14px "Press Start 2P"';
+    const msg='Eu amo você';
+    const mw=ctx.measureText(msg).width;
+    ctx.fillText(msg,W/2-mw/2,60-skyOffset/2);
+
+    // Subtitle
+    if(t>120){
+      ctx.font='8px "Press Start 2P"';
+      ctx.fillStyle=C.uiSpeaker;
+      const sub='Rafa ❤️';
+      const sw=ctx.measureText(sub).width;
+      ctx.fillText(sub,W/2-sw/2,78-skyOffset/2);
+    }
+
+    if(t>160){
+      ctx.font='7px "Press Start 2P"';
+      ctx.fillStyle='rgba(255,255,255,0.6)';
+      const sub2='Feliz Dia dos Namorados!';
+      const s2w=ctx.measureText(sub2).width;
+      ctx.fillText(sub2,W/2-s2w/2,95-skyOffset/2);
+    }
+    ctx.globalAlpha=1;
+  }
+
+  // Restart button hint
+  if(t>200){
+    ctx.fillStyle='rgba(255,255,255,0.4)';ctx.font='6px "Press Start 2P"';
+    ctx.fillText('Pressione ESPAÇO para voltar',W/2-70,H-10);
+    if(input.justPressed[' ']||input.justPressed['Enter']){
+      // Reset to password screen or home
+      location.reload();
+    }
+  }
+}
+
+// ============================================================
+// SECTION 21: MAIN UPDATE
+// ============================================================
+function update(){
+  if(state.screen==='game'){
+    updatePlayer();
+    updateDialogue();
+    updateTransition();
+    state.bubbleTimer++;
+  }else if(state.screen==='memory'){
+    updateMemoryGame();
+    updateDialogue();
+  }else if(state.screen==='cooking'){
+    updateCookingGame();
+  }else if(state.screen==='puzzle'){
+    updatePuzzleGame();
+  }else if(state.screen==='ending'){
+    updateDialogue();
+    if(!state.dialogue) updateEnding();
+  }
+  input.update();
+}
+
+// ============================================================
+// SECTION 22: MAIN RENDER
+// ============================================================
+function render(){
+  ctx.clearRect(0,0,W,H);
+
+  if(state.screen==='game'){
+    renderMap();
+    renderNPCs();
+    renderPlayer();
+    renderBubbles();
+    renderHUD();
+    renderDialogue();
+    renderTransition();
+
+    // Show hint for all keys collected
+    if(state.keys[0]&&state.keys[1]&&state.keys[2]&&!state.dialogue){
+      ctx.fillStyle='rgba(0,0,0,0.6)';
+      ctx.fillRect(W/2-80,2,160,14);
+      ctx.fillStyle='#ffd700';ctx.font='6px "Press Start 2P"';
+      ctx.fillText('🔑 Volte para casa! 🏠',W/2-55,12);
+    }
+  }else if(state.screen==='memory'){
+    renderMemoryGame();
+    renderDialogue();
+  }else if(state.screen==='cooking'){
+    renderCookingGame();
+  }else if(state.screen==='puzzle'){
+    renderPuzzleGame();
+  }else if(state.screen==='ending'){
+    renderEnding();
+  }
+
+  // Interaction hint
+  if(state.screen==='game'&&!state.dialogue&&!state.transition&&state.introPhase>=1){
+    const ft=getFacingTile();
+    const m=getMap();
+    let showHint=false;
+    if(m){
+      if(m.npcs){for(const n of m.npcs){if(n.x===ft.x&&n.y===ft.y)showHint=true}}
+      if(m.interactables){for(const o of m.interactables){if(o.x===ft.x&&o.y===ft.y)showHint=true}}
+      if(ft.x>=0&&ft.x<COLS&&ft.y>=0&&ft.y<ROWS){
+        if(m.tiles[ft.y][ft.x]===TILE.DOOR_LOCK)showHint=true;
+      }
+    }
+    if(showHint){
+      const blink=Math.floor(Date.now()/500)%2===0;
+      if(blink){
+        ctx.fillStyle='rgba(255,215,0,0.8)';
+        ctx.font='8px "Press Start 2P"';
+        ctx.fillText('!',ft.x*T+5,ft.y*T-2);
+      }
+    }
+  }
+}
+
+// ============================================================
+// SECTION 23: GAME LOOP
+// ============================================================
+function gameLoop(){
+  if(state.screen!=='password'){
+    update();
+    render();
+  }
+  requestAnimationFrame(gameLoop);
+}
+
+// ============================================================
+// SECTION 24: PASSWORD SCREEN
+// ============================================================
+function initPasswordScreen(){
+  const pwInput=document.getElementById('pw-input');
+  const pwBtn=document.getElementById('pw-btn');
+  const pwError=document.getElementById('pw-error');
+  const starsContainer=document.getElementById('stars-container');
+
+  // Generate stars
+  for(let i=0;i<60;i++){
+    const star=document.createElement('div');
+    star.className='star';
+    star.style.left=Math.random()*100+'%';
+    star.style.top=Math.random()*100+'%';
+    const size=Math.random()*3+1;
+    star.style.width=size+'px';star.style.height=size+'px';
+    star.style.setProperty('--dur',(Math.random()*3+2)+'s');
+    starsContainer.appendChild(star);
+  }
+
+  // Auto-format date input
+  pwInput.addEventListener('input',function(){
+    let v=this.value.replace(/\D/g,'');
+    if(v.length>2)v=v.slice(0,2)+'/'+v.slice(2);
+    if(v.length>5)v=v.slice(0,5)+'/'+v.slice(5);
+    if(v.length>10)v=v.slice(0,10);
+    this.value=v;
+  });
+
+  function tryPassword(){
+    const raw=pwInput.value.replace(/\D/g,'');
+    if(raw===PASSWORD){
+      pwError.textContent='💕 Acesso liberado!';
+      pwError.style.color='#4caf50';
+      audio.init();audio.resume();
+      audio.sfxMatch();
+      setTimeout(()=>{
+        document.getElementById('password-screen').classList.add('hidden');
+        document.getElementById('game-wrapper').classList.remove('hidden');
+        document.getElementById('mobile-controls').classList.remove('hidden');
+        state.screen='game';
+        initGame();
+        resizeCanvas();
+        audio.startMusic();
+      },800);
+    }else{
+      pwError.textContent='Hmm, tenta de novo... 💕';
+      pwError.style.color='#ff6b8a';
+      pwInput.value='';
+      pwInput.focus();
+      pwInput.style.borderColor='#ff6b8a';
+      setTimeout(()=>{pwInput.style.borderColor='rgba(232,160,191,0.3)'},1000);
+    }
+  }
+
+  pwBtn.addEventListener('click',tryPassword);
+  pwInput.addEventListener('keydown',e=>{if(e.key==='Enter')tryPassword()});
+  pwInput.focus();
+}
+
+// ============================================================
+// SECTION 25: GAME INITIALIZATION
+// ============================================================
+function initGame(){
+  const m=MAPS[state.map];
+  if(m&&m.playerStart){
+    state.player.x=m.playerStart.x;
+    state.player.y=m.playerStart.y;
+    state.player.tx=m.playerStart.x;
+    state.player.ty=m.playerStart.y;
+  }
+  state.introPhase=1;
+  state.showBubble=true;
+  loadPuzzleImage();
+  // Setup mini-game click handlers
+  setupMemoryClicks();
+}
+
+// ============================================================
+// SECTION 26: BOOT
+// ============================================================
+window.addEventListener('load',()=>{
+  document.getElementById('loading-overlay').classList.add('hidden');
+  input.init();
+  initPasswordScreen();
+  resizeCanvas();
+  requestAnimationFrame(gameLoop);
+});
+
+// Resume audio context on first interaction
+document.addEventListener('click',()=>{audio.init();audio.resume()},{once:false});
+document.addEventListener('touchstart',()=>{audio.init();audio.resume()},{once:false});
+
+})();
+</script>
+</body>
+</html>
