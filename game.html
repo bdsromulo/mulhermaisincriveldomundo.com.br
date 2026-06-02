@@ -213,8 +213,8 @@ const MAPS={
       'GGGGGGGGGGPGGGGGGttG',
       'GRRRRGGGGGPGGRRRRGtG',
       'GbwwbGGGGGPGGbwwbGGG',
-      'GbbEbGFFGGPGGbbEbGGG',
-      'GPPPPPPPPPPPPPPPPPsG',
+      'GbbEbGFFGGPGGbbEbGsG',
+      'PPPPPPPPPPPPPPPPPPPPG',
       'GPGGGGGGGGGGGGGGGGgG',
       'GPGGGGGGGGGGGGGGGGG',
       'GPGGGGGttGGGHHGGGGG',
@@ -231,7 +231,7 @@ const MAPS={
       {x:6,y:14,target:'home',sx:7,sy:12,dir:'up'},
       {x:3,y:4,target:'duda_house',sx:9,sy:12,dir:'up'},
       {x:15,y:4,target:'aquarius',sx:10,sy:13,dir:'up'},
-      {x:19,y:5,target:'plaza',sx:1,sy:7,dir:'right'},
+      {x:19,y:5,target:'plaza',sx:1,sy:6,dir:'right'},
     ],
     interactables:[
       {x:18,y:4,type:'sign',text:'→ Praça'}
@@ -294,22 +294,22 @@ const MAPS={
       'tGGGGGGGGGGGGGGGGGGt',
       'GGGGGGGGGGGGGGGGGGGt',
       'GGGGGGGGGGGGGGGGGGGt',
-      'GGGGGGGGPPPPGGGGGGGt',
-      'GGFFGGGPssssGGGGFGGG',
-      'GGFGGGPGssssGGGGGGGG',
-      'PPPPPPPGGGGGGGGGGGGt',
+      'GGGGGPPPPPPPGGGGGGGt',
+      'GGFFGPPssssGGGGGFGGG',
+      'GGFGGPGssssGGGGGGGGG',
+      'PPPPPPGGGGGGGGGGGGGt',
       'GGGGGGGGGGGGGGGGGGGt',
       'GGGGGGGGGGGGGGGGGGGt',
-      'GGGGGPGGttGGGGGGGGtG',
-      'GGGGGPGGGGGGGGGGGGtG',
-      'GGGGGPGGGGGGGGGGGGtG',
-      'GGGGGPGGttGGGGFGGGGG',
-      'GGGGGPGGGGGGGGGGGGtG',
+      'GGGGGGGGttGGGGGGGGtG',
+      'GGGGGGGGGGGGGGGGGGtG',
+      'GGGGGGGGGGGGGGGGGGtG',
+      'GGGGGGGGttGGGGFGGGGG',
+      'GGGGGGGGGGGGGGGGGGtG',
     ]),
-    playerStart:{x:1,y:7},
+    playerStart:{x:1,y:6},
     npcs:[],
     doors:[
-      {x:0,y:7,target:'town',sx:18,sy:5,dir:'left'},
+      {x:0,y:6,target:'town',sx:18,sy:5,dir:'left'},
     ],
     interactables:[
       {x:8,y:4,type:'puzzle',id:'puzzle_spot'},
@@ -1293,11 +1293,11 @@ function updateMemoryGame(){
       audio.sfxKey();
       state.completed.memory=true;
       canvas.removeEventListener('click',memoryClickHandler);
-      startDialogue([
-        {speaker:'Duda',text:'Parabéns! Você tem uma memória incrível! 🎉'},
-        {speaker:'Duda',text:'Aqui está a sua chave! 🔑'},
-        {speaker:'Duda',text:'Boa sorte com as outras! Vai lá salvar o Rômulo 😄'}
-      ]);
+      const kc=state.keys.filter(Boolean).length;
+      const msgs=[{speaker:'Duda',text:'Parabéns! Você tem uma memória incrível! 🎉'},{speaker:'Duda',text:'Aqui está a sua chave! 🔑'}];
+      if(kc>=3) msgs.push({speaker:'',text:'Todas as chaves coletadas! Hora de voltar pra casa! 🏠'});
+      else msgs.push({speaker:'Duda',text:`Boa sorte! Faltam ${3-kc} chave(s)! Vai lá salvar o Rômulo 😄`});
+      startDialogue(msgs);
     }
   }
 }
@@ -1610,11 +1610,11 @@ function updateCookingGame(){
       audio.sfxKey();
       state.completed.cooking=true;
       cookEvts.forEach(e=>canvas.removeEventListener(e.type,e.fn));
-      startDialogue([
-        {speaker:'Sra. Aquarius',text:'Ficou perfeito, querida! Que delícia! 🍫🍓'},
-        {speaker:'Sra. Aquarius',text:'Aqui está a chave! 🔑'},
-        {speaker:'Sra. Aquarius',text:'Obrigada pela ajuda! Agora vai, sua aventura te espera!'}
-      ]);
+      const kc=state.keys.filter(Boolean).length;
+      const msgs=[{speaker:'Sra. Aquarius',text:'Ficou perfeito, querida! Que delícia! 🍫🍓'},{speaker:'Sra. Aquarius',text:'Aqui está a chave! 🔑'}];
+      if(kc>=3) msgs.push({speaker:'',text:'Todas as chaves coletadas! Hora de voltar pra casa! 🏠'});
+      else msgs.push({speaker:'Sra. Aquarius',text:`Obrigada pela ajuda! Faltam ${3-kc} chave(s)! Boa sorte! 💕`});
+      startDialogue(msgs);
     }
   }
   if(cs.lose&&cs.feedbackTimer===0){
@@ -1818,11 +1818,11 @@ function updatePuzzleGame(){
       audio.sfxKey();
       state.completed.puzzle=true;
       canvas.removeEventListener('click',puzzleClickHandler);
-      startDialogue([
-        {speaker:'',text:'A imagem se formou! Uma lembrança linda de vocês dois... 💕'},
-        {speaker:'',text:'A última chave apareceu! 🔑'},
-        {speaker:'',text:'Todas as chaves coletadas! Hora de voltar pra casa! 🏠'}
-      ]);
+      const kc=state.keys.filter(Boolean).length;
+      const msgs=[{speaker:'',text:'A imagem se formou! Uma lembrança linda de vocês dois... 💕'},{speaker:'',text:'Mais uma chave! 🔑'}];
+      if(kc>=3) msgs.push({speaker:'',text:'Todas as chaves coletadas! Hora de voltar pra casa! 🏠'});
+      else msgs.push({speaker:'',text:`Faltam ${3-kc} chave(s)! Continue explorando! 💪`});
+      startDialogue(msgs);
     }
   }
 }
