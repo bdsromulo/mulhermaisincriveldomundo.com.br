@@ -199,8 +199,8 @@ const MAPS={
     playerStart:{x:5,y:7},
     npcs:[],
     doors:[
-      {x:7,y:13,target:'town',sx:10,sy:1,dir:'down'},
-      {x:8,y:13,target:'town',sx:10,sy:1,dir:'down'},
+      {x:7,y:13,target:'town',sx:7,sy:14,dir:'down'},
+      {x:8,y:13,target:'town',sx:7,sy:14,dir:'down'},
     ],
     interactables:[
       {x:14,y:9,type:'pantry',id:'pantry_door'}
@@ -221,16 +221,16 @@ const MAPS={
       'GPGGGGGttGGGGGGGGGG',
       'GPGGGGGGGGGQQGGGGtG',
       'GPPPPPPPPGGQQGGGGGGG',
-      'GGGGGGGGPGGGGGGGGtG',
-      'GGGGGGGGPGGGGGGGttG',
-      'GGRRRRGDPGGGGGGGGGGG',
+      'GGGGRRRRRPGGGGGGGGGG',
+      'GGGGbwwwbPGGGGGGGGGG',
+      'GGGGGPDPGGGGGGGGGGGG',
     ]),
-    playerStart:{x:10,y:1},
+    playerStart:{x:7,y:14},
     npcs:[],
     doors:[
-      {x:8,y:14,target:'home',sx:7,sy:12,dir:'up'},
-      {x:4,y:4,target:'duda_house',sx:9,sy:12,dir:'up'},
-      {x:14,y:4,target:'aquarius',sx:10,sy:13,dir:'up'},
+      {x:6,y:14,target:'home',sx:7,sy:12,dir:'up'},
+      {x:3,y:4,target:'duda_house',sx:9,sy:12,dir:'up'},
+      {x:15,y:4,target:'aquarius',sx:10,sy:13,dir:'up'},
       {x:1,y:11,target:'plaza',sx:18,sy:7,dir:'left'},
     ],
     interactables:[
@@ -240,42 +240,42 @@ const MAPS={
   duda_house:{
     tiles:parseMap([
       '##w####w####w#######',
+      '#.LL...........LL..#',
       '#..................#',
+      '#.SS..........TT...#',
+      '#.SS..........cc...#',
       '#..................#',
-      '#.LL...............#',
+      '#......TTTT........#',
+      '#......cccc........#',
       '#..................#',
-      '#..................#',
-      '#..................#',
-      '#..................#',
-      '#..................#',
-      '#..................#',
-      '#..................#',
+      '#..~~..........LL..#',
+      '#..~~..............#',
       '#..................#',
       '#..................#',
       '########.DD.########',
       '####################',
     ]),
     playerStart:{x:9,y:12},
-    npcs:[{id:'duda',x:10,y:5,dir:'down',char:'duda'}],
+    npcs:[{id:'duda',x:6,y:5,dir:'down',char:'duda'}],
     doors:[
-      {x:9,y:13,target:'town',sx:4,sy:3,dir:'down'},
-      {x:10,y:13,target:'town',sx:4,sy:3,dir:'down'},
+      {x:9,y:13,target:'town',sx:1,sy:5,dir:'down'},
+      {x:10,y:13,target:'town',sx:1,sy:5,dir:'down'},
     ],
     interactables:[]
   },
   aquarius:{
     tiles:parseMap([
       '##w####w####w#######',
-      '#.CCCCCCCCCCCC.....#',
+      '#CCCCCCCCCCCCCC.LL.#',
+      '#OO................#',
       '#..................#',
+      '#..LL....LL........#',
       '#..................#',
+      '#.....TT....TT.....#',
+      '#.....cc....cc.....#',
       '#..................#',
-      '#...uu.............#',
-      '#...uu.............#',
-      '#..................#',
-      '#..................#',
-      '#..................#',
-      '#..................#',
+      '#..TT....TT........#',
+      '#..cc....cc........#',
       '#..................#',
       '#..................#',
       '#########.DD.#######',
@@ -284,8 +284,8 @@ const MAPS={
     playerStart:{x:10,y:13},
     npcs:[{id:'sra',x:8,y:2,dir:'down',char:'sra_aquarius'}],
     doors:[
-      {x:10,y:13,target:'town',sx:14,sy:3,dir:'down'},
-      {x:11,y:13,target:'town',sx:14,sy:3,dir:'down'},
+      {x:10,y:13,target:'town',sx:15,sy:5,dir:'down'},
+      {x:11,y:13,target:'town',sx:15,sy:5,dir:'down'},
     ],
     interactables:[]
   },
@@ -349,8 +349,8 @@ const CHARS={
 // ============================================================
 const state={
   screen:'password',
-  map:'home',
-  player:{x:5,y:7,dir:'down',moving:false,progress:0,tx:5,ty:7,anim:0,animTimer:0},
+  map:'plaza',
+  player:{x:18,y:7,dir:'down',moving:false,progress:0,tx:18,ty:7,anim:0,animTimer:0},
   keys:[false,false,false],
   introPhase:0,
   completed:{memory:false,cooking:false,puzzle:false},
@@ -656,9 +656,11 @@ function drawCharSprite(ctx,charId,px,py,dir,animFrame){
   ctx.fillRect(px+ox+1,legTop,w-2,2);
 
   // Body/Top
-  ctx.fillStyle=ch.top;
   const bodyTop=y+h-14;
   const bodyH=7;
+  ctx.fillStyle='#1a1a2e';
+  ctx.fillRect(px+ox-1,bodyTop-1,w+2,bodyH+2);
+  ctx.fillStyle=ch.top;
   ctx.fillRect(px+ox,bodyTop,w,bodyH);
 
   // Apron for Sra. Aquarius
@@ -669,20 +671,19 @@ function drawCharSprite(ctx,charId,px,py,dir,animFrame){
     ctx.fillRect(px+ox+2,bodyTop+2,w-4,1);
   }
 
-  // Arms
-  ctx.fillStyle=ch.top;
+  // Arms (side views only — no weird extensions in front/back)
   if(dir==='left'){
-    ctx.fillRect(px+ox-2,bodyTop+1,3,5);
-    ctx.fillStyle=ch.skin;ctx.fillRect(px+ox-2,bodyTop+5,3,2);
+    ctx.fillStyle='#1a1a2e';
+    ctx.fillRect(px+ox-3,bodyTop,3,bodyH-1);
+    ctx.fillStyle=ch.top;
+    ctx.fillRect(px+ox-2,bodyTop+1,1,bodyH-3);
+    ctx.fillStyle=ch.skin;ctx.fillRect(px+ox-2,bodyTop+bodyH-2,2,2);
   }else if(dir==='right'){
-    ctx.fillRect(px+ox+w-1,bodyTop+1,3,5);
-    ctx.fillStyle=ch.skin;ctx.fillRect(px+ox+w-1,bodyTop+5,3,2);
-  }else{
-    ctx.fillRect(px+ox-2,bodyTop+1,3,5);
-    ctx.fillRect(px+ox+w-1,bodyTop+1,3,5);
-    ctx.fillStyle=ch.skin;
-    ctx.fillRect(px+ox-2,bodyTop+5,3,2);
-    ctx.fillRect(px+ox+w-1,bodyTop+5,3,2);
+    ctx.fillStyle='#1a1a2e';
+    ctx.fillRect(px+ox+w,bodyTop,3,bodyH-1);
+    ctx.fillStyle=ch.top;
+    ctx.fillRect(px+ox+w+1,bodyTop+1,1,bodyH-3);
+    ctx.fillStyle=ch.skin;ctx.fillRect(px+ox+w,bodyTop+bodyH-2,2,2);
   }
 
   // Head
@@ -690,6 +691,8 @@ function drawCharSprite(ctx,charId,px,py,dir,animFrame){
   const headH=ch.big?9:7;
   const headX=px+T/2-headW/2;
   const headY=y+2+(ch.big?0:1);
+  ctx.fillStyle='#1a1a2e';
+  ctx.fillRect(headX-1,headY-1,headW+2,headH+2);
   ctx.fillStyle=ch.skin;
   ctx.fillRect(headX,headY,headW,headH);
 
@@ -698,16 +701,18 @@ function drawCharSprite(ctx,charId,px,py,dir,animFrame){
   ctx.fillRect(headX+1,headY+headH-3,2,1);
   ctx.fillRect(headX+headW-3,headY+headH-3,2,1);
 
-  // Eyes
-  ctx.fillStyle=C.eye;
-  if(dir==='up'){
-    // no eyes when facing up
-  }else if(dir==='left'){
-    ctx.fillRect(headX+1,headY+3,2,2);ctx.fillRect(headX+headW/2-1,headY+3,2,2);
-  }else if(dir==='right'){
-    ctx.fillRect(headX+headW/2,headY+3,2,2);ctx.fillRect(headX+headW-3,headY+3,2,2);
-  }else{
-    ctx.fillRect(headX+2,headY+3,2,2);ctx.fillRect(headX+headW-4,headY+3,2,2);
+  // Eyes (white highlight + dark pupil for visibility)
+  if(dir!=='up'){
+    const eyeY=headY+3;
+    let e1x,e2x;
+    if(dir==='left'){e1x=headX+1;e2x=headX+Math.floor(headW/2)-1}
+    else if(dir==='right'){e1x=headX+Math.floor(headW/2);e2x=headX+headW-3}
+    else{e1x=headX+2;e2x=headX+headW-4}
+    ctx.fillStyle='#fff';
+    ctx.fillRect(e1x,eyeY,2,2);ctx.fillRect(e2x,eyeY,2,2);
+    ctx.fillStyle=C.eye;
+    const po=dir==='left'?0:1;
+    ctx.fillRect(e1x+po,eyeY,1,2);ctx.fillRect(e2x+po,eyeY,1,2);
   }
 
   // Mouth
@@ -717,12 +722,17 @@ function drawCharSprite(ctx,charId,px,py,dir,animFrame){
   }
 
   // Hair
-  ctx.fillStyle=ch.hair;
+  // Hair with outline
   if(ch.hairLong){
-    // Long hair (Rafa)
+    // Long hair (Rafa) — outline first, then fill
+    ctx.fillStyle='#1a1a2e';
+    ctx.fillRect(headX-2,headY-3,headW+4,5);
+    ctx.fillRect(headX-3,headY,3,headH+7);
+    ctx.fillRect(headX+headW,headY,3,headH+7);
+    ctx.fillStyle=ch.hair;
     ctx.fillRect(headX-1,headY-2,headW+2,4);
-    ctx.fillRect(headX-1,headY-2,2,headH+6);
-    ctx.fillRect(headX+headW-1,headY-2,2,headH+6);
+    ctx.fillRect(headX-1,headY-2,2,headH+5);
+    ctx.fillRect(headX+headW-1,headY-2,2,headH+5);
     if(dir==='down'||dir==='left'||dir==='right'){
       ctx.fillRect(headX-2,headY+2,2,headH+4);
       ctx.fillRect(headX+headW,headY+2,2,headH+4);
