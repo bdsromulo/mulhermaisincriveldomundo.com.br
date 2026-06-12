@@ -1105,7 +1105,8 @@ function interactNPC(npc){
         {speaker:'Sra. Aquarius',text:'Ah, querida! Que bom que apareceu!'},
         {speaker:'Sra. Aquarius',text:'Estou tentando fazer uma Bomba de Chocolate com Morango, mas minhas mãos não ajudam mais...'},
         {speaker:'Sra. Aquarius',text:'Me ajude a preparar e eu te dou a chave que o Rômulo deixou aqui!'},
-        {speaker:'Sra. Aquarius',text:'Preste atenção na receita: primeiro a MASSA, depois o CHOCOLATE e por último o MORANGO!',onEnd:()=>{startCookingGame()}}
+        {speaker:'Sra. Aquarius',text:'Preste atenção na receita: primeiro a MASSA, depois o CREME do recheio, depois o CHOCOLATE e por último o MORANGO!'},
+        {speaker:'Sra. Aquarius',text:'Decore bem, querida — eu não vou lembrar de novo! 😄',onEnd:()=>{startCookingGame()}}
       ]);
     }
   }
@@ -1409,7 +1410,7 @@ function setupMemoryClicks(){
 // ============================================================
 function startCookingGame(){
   state.screen='cooking';
-  const items=['massa','chocolate','morango','kiwi','tamara','pizza','hamburguer','fusilli'];
+  const items=['massa','creme','chocolate','morango','kiwi','tamara','pizza','hamburguer','fusilli'];
   let shuf=[...items];
   shuf.sort(()=>Math.random()-0.5);
   let conveyorItems = [];
@@ -1419,7 +1420,7 @@ function startCookingGame(){
 
   state.cookingState={
     items,
-    correct:['massa','chocolate','morango'],
+    correct:['massa','creme','chocolate','morango'],
     currentStep:0,
     lives:3,
     win:false,winTimer:0,
@@ -1435,7 +1436,7 @@ function startCookingGame(){
 }
 
 function getIngredientLabel(item){
-  const labels={massa:'Massa',chocolate:'Chocolate',morango:'Morango',kiwi:'Kiwi',tamara:'Tâmara',pizza:'Pizza',hamburguer:'Hambúrguer',fusilli:'Fusilli'};
+  const labels={massa:'Massa',creme:'Creme',chocolate:'Chocolate',morango:'Morango',kiwi:'Kiwi',tamara:'Tâmara',pizza:'Pizza',hamburguer:'Hambúrguer',fusilli:'Fusilli'};
   return labels[item]||item;
 }
 
@@ -1449,6 +1450,18 @@ function drawIngredientIcon(ctx,item,x,y,s){
       ctx.fillRect(cx-10,cy-6,20,12);
       ctx.fillStyle='#c4a85a';
       for(let i=0;i<3;i++) ctx.fillRect(cx-8+i*7,cy-4,5,8);
+      break;
+    case 'creme':
+      // Bisnaga de creme
+      ctx.fillStyle='#f5f5f5';
+      ctx.fillRect(cx-6,cy-8,12,16);
+      ctx.fillStyle='#e0e0e0';
+      ctx.fillRect(cx-6,cy+4,12,4);
+      ctx.fillStyle='#e8a0bf';
+      ctx.fillRect(cx-4,cy-12,8,4);   // tampa rosa
+      ctx.fillRect(cx-4,cy-2,8,3);    // rótulo
+      ctx.fillStyle='#fff';
+      ctx.fillRect(cx-3,cy-1,6,1);
       break;
     case 'chocolate':
       ctx.fillStyle='#5c3d2e';
@@ -1651,14 +1664,13 @@ function renderCookingGame(){
   ctx.fillText('Bomba de Chocolate',W/2-72,16);
   ctx.fillText('com Morango',W/2-44,28);
 
-  // Recipe steps
-  ctx.font='7px "Press Start 2P"';
-  const steps=['1. Massa','2. Chocolate','3. Morango'];
-  steps.forEach((s,i)=>{
-    ctx.fillStyle=i<cs.currentStep?'#4caf50':(i===cs.currentStep?'#e8a0bf':'#999');
-    const prefix=i<cs.currentStep?'✅ ':'  ';
-    ctx.fillText(prefix+s,20,48+i*12);
-  });
+  // Progresso (sem revelar a receita)
+  for(let i=0;i<cs.correct.length;i++){
+    ctx.fillStyle=i<cs.currentStep?'#4caf50':'rgba(0,0,0,0.12)';
+    ctx.fillRect(20+i*14,42,10,10);
+    ctx.strokeStyle='#5c3d2e';ctx.lineWidth=1;
+    ctx.strokeRect(20.5+i*14,42.5,10,10);
+  }
 
   // Lives
   ctx.fillStyle='#e53935';ctx.font='8px "Press Start 2P"';
