@@ -258,8 +258,8 @@ const MAPS={
     playerStart:{x:9,y:12},
     npcs:[{id:'duda',x:6,y:5,dir:'down',char:'duda'}],
     doors:[
-      {x:9,y:13,target:'town',sx:1,sy:5,dir:'down'},
-      {x:10,y:13,target:'town',sx:1,sy:5,dir:'down'},
+      {x:9,y:13,target:'town',sx:3,sy:5,dir:'down'},
+      {x:10,y:13,target:'town',sx:3,sy:5,dir:'down'},
     ],
     interactables:[]
   },
@@ -1078,11 +1078,6 @@ function tryInteract(){
     }
   }
 
-  // Check sign
-  const signInters=m.interactables?.filter(o=>o.type==='sign'&&o.x===ft.x&&o.y===ft.y);
-  if(signInters&&signInters.length>0){
-    startDialogue([{speaker:'',text:signInters[0].text}]);
-  }
 }
 
 function interactNPC(npc){
@@ -1545,8 +1540,13 @@ function setupCookingClicks(){
     const m=getMouse(e);
     cs.mouseX=m.x;cs.mouseY=m.y;
     cs.isMouseDown=true;
-    if(cs.hoverItem){
-      cs.draggedItem=cs.hoverItem;
+    // hit-test direto (touch não tem hover prévio)
+    for(let i=cs.conveyorItems.length-1;i>=0;i--){
+      const item=cs.conveyorItems[i];
+      if(item!==cs.draggedItem&&m.x>=item.x&&m.x<=item.x+40&&m.y>=item.y&&m.y<=item.y+40){
+        cs.draggedItem=item;
+        break;
+      }
     }
   };
   const move=(e)=>{
@@ -2152,7 +2152,8 @@ function downloadLetterPDF(){
   const doc=f.contentDocument;
   doc.open();
   doc.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Carta - Rafsberry Valley</title>'+
-    '<style>@page{margin:2cm}body{font-family:Georgia,serif;background:#faf7f2;color:#2c2c2c;padding:24px;line-height:1.9}'+
+    '<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">'+
+    '<style>@page{margin:2cm}body{font-family:\'Playfair Display\',Georgia,serif;background:#faf7f2;color:#2c2c2c;padding:24px;line-height:1.9}'+
     '.paper{max-width:640px;margin:0 auto;border:1px solid #c9a877;border-radius:8px;padding:48px;background:#fffdf8}'+
     'h1{text-align:center;color:#c9a877;font-size:22px;margin:0 0 8px}'+
     '.seal{text-align:center;font-size:34px;margin-bottom:24px}'+
@@ -2166,7 +2167,7 @@ function downloadLetterPDF(){
     f.contentWindow.focus();
     f.contentWindow.print();
     setTimeout(()=>f.remove(),60000);
-  },300);
+  },800); // espera a fonte Playfair carregar antes de imprimir
 }
 
 canvas.addEventListener('click',(e)=>{
@@ -2363,12 +2364,12 @@ function renderEnding(){
     }
   }
 
-  // Casal de mãos dadas, olhando um pro outro
+  // Casal de mãos dadas, de costas, olhando o pôr do sol
   const charY=groundY-22;
   const charX=W/2;
   if(t>10){
-    drawCharSprite(ctx,'rafa',charX-16,charY,'right',0);
-    drawCharSprite(ctx,'romulo',charX+2,charY,'left',0);
+    drawCharSprite(ctx,'rafa',charX-16,charY,'up',0);
+    drawCharSprite(ctx,'romulo',charX+2,charY,'up',0);
     // mãos dadas: ponte de pixels entre os dois
     ctx.fillStyle=CHARS.rafa.skin;
     ctx.fillRect(charX-1,charY+9,3,2);
@@ -2587,6 +2588,7 @@ function initPasswordScreen(){
         document.getElementById('password-screen').classList.add('hidden');
         document.getElementById('game-wrapper').classList.remove('hidden');
         document.getElementById('mobile-controls').classList.remove('hidden');
+        input.justPressed={}; // descarta o Enter da senha para não pular o menu
         state.screen='menu';
         resizeCanvas();
         startMenuMusic();
