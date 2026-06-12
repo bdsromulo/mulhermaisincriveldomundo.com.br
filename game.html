@@ -2109,6 +2109,93 @@ canvas.addEventListener('click',(e)=>{
 // ============================================================
 // SECTION 20: ENDING SEQUENCE
 // ============================================================
+function resetGameState(){
+  state.map='home';
+  state.keys=[false,false,false];
+  state.completed={memory:false,cooking:false,puzzle:false};
+  state.introPhase=0;
+  state.showBubble=true;
+  state.dialogue=null;state.dialogueQueue=[];
+  state.endingPhase=0;state.endingTimer=0;
+  state.transition=null;
+  state.memoryState=null;state.cookingState=null;state.puzzleState=null;
+  state.interactCooldown=0;
+}
+
+function endingMenuRects(){
+  const w=210,h=28,gap=10,x=W/2-w/2,y0=104;
+  return [
+    {id:'letter',label:'BAIXAR A CARTA',x,y:y0,w,h},
+    {id:'replay',label:'JOGAR NOVAMENTE',x,y:y0+h+gap,w,h},
+    {id:'menu',label:'MENU PRINCIPAL',x,y:y0+(h+gap)*2,w,h},
+  ];
+}
+
+function renderEndingMenu(){
+  ctx.fillStyle='rgba(10,5,20,0.55)';
+  ctx.fillRect(0,96,W,H-96);
+  endingMenuRects().forEach(b=>{
+    ctx.fillStyle='rgba(20,15,30,0.9)';
+    ctx.fillRect(b.x,b.y,b.w,b.h);
+    ctx.strokeStyle=C.uiBorder;ctx.lineWidth=2;
+    ctx.strokeRect(b.x,b.y,b.w,b.h);
+    ctx.fillStyle='#fff';ctx.font='8px "Press Start 2P"';
+    const tw=ctx.measureText(b.label).width;
+    ctx.fillText(b.label,b.x+b.w/2-tw/2,b.y+18);
+  });
+}
+
+function downloadLetterPDF(){
+  const f=document.createElement('iframe');
+  f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+  document.body.appendChild(f);
+  const doc=f.contentDocument;
+  doc.open();
+  doc.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Carta - Rafsberry Valley</title>'+
+    '<style>@page{margin:2cm}body{font-family:Georgia,serif;background:#faf7f2;color:#2c2c2c;padding:24px;line-height:1.9}'+
+    '.paper{max-width:640px;margin:0 auto;border:1px solid #c9a877;border-radius:8px;padding:48px;background:#fffdf8}'+
+    'h1{text-align:center;color:#c9a877;font-size:22px;margin:0 0 8px}'+
+    '.seal{text-align:center;font-size:34px;margin-bottom:24px}'+
+    '.text{white-space:pre-line;font-size:15px}'+
+    '.sign{text-align:right;color:#c9a877;font-size:17px;margin-top:28px;font-style:italic}</style></head><body>'+
+    '<div class="paper"><h1>Para Você</h1><div class="seal">💌</div>'+
+    '<div class="text">'+LETTER_TEXT.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div>'+
+    '<div class="sign">Com todo o meu amor,<br>Rômulo ❤️</div></div></body></html>');
+  doc.close();
+  setTimeout(()=>{
+    f.contentWindow.focus();
+    f.contentWindow.print();
+    setTimeout(()=>f.remove(),60000);
+  },300);
+}
+
+canvas.addEventListener('click',(e)=>{
+  if(state.screen!=='ending'||state.endingPhase<4)return;
+  const rect=canvas.getBoundingClientRect();
+  const mx=(e.clientX-rect.left)*(W/rect.width);
+  const my=(e.clientY-rect.top)*(H/rect.height);
+  for(const b of endingMenuRects()){
+    if(mx>=b.x&&mx<=b.x+b.w&&my>=b.y&&my<=b.y+b.h){
+      audio.sfxInteract();
+      if(b.id==='letter'){
+        downloadLetterPDF();
+      }else if(b.id==='replay'){
+        audio.stopMusic();
+        resetGameState();
+        state.screen='game';
+        initGame();
+        audio.startMusic();
+      }else if(b.id==='menu'){
+        audio.stopMusic();
+        resetGameState();
+        state.screen='menu';
+        startMenuMusic();
+      }
+      return;
+    }
+  }
+});
+
 function startEnding(){
   state.screen='ending';
   state.endingPhase=0;
@@ -2156,6 +2243,7 @@ function updateEnding(){
   }else if(state.endingPhase===3){
     // Final cutscene
     if(state.endingTimer===1)audio.startEndingMusic();
+    if(state.endingTimer>=240)state.endingPhase=4;
   }
 }
 
