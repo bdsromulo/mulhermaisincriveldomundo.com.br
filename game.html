@@ -2181,6 +2181,17 @@ function showLetter(){
   };
 }
 
+function drawPixelHeart(ctx,x,y,scale,color){
+  ctx.fillStyle=color;
+  const s=scale; // 1 = coração de 7x6 px
+  ctx.fillRect(x+1*s,y,2*s,1*s);
+  ctx.fillRect(x+4*s,y,2*s,1*s);
+  ctx.fillRect(x,y+1*s,7*s,2*s);
+  ctx.fillRect(x+1*s,y+3*s,5*s,1*s);
+  ctx.fillRect(x+2*s,y+4*s,3*s,1*s);
+  ctx.fillRect(x+3*s,y+5*s,1*s,1*s);
+}
+
 function renderEnding(){
   if(state.endingPhase<3){
     // Render the home map with pantry open
@@ -2194,133 +2205,153 @@ function renderEnding(){
     return;
   }
 
-  // Phase 3: Final cutscene
+  // Phase 3+: cutscene final — pôr do sol
   const t=state.endingTimer;
+  const horizonY=140, groundY=158;
 
-  // Beautiful scene
-  // Sky gradient (panning up over time)
-  const skyOffset=Math.min(t*0.3,40);
-  const grad=ctx.createLinearGradient(0,0-skyOffset,0,H-skyOffset);
+  // Céu (fixo)
+  const grad=ctx.createLinearGradient(0,0,0,groundY);
   grad.addColorStop(0,'#1a0a2e');
-  grad.addColorStop(0.3,'#2d1b4e');
-  grad.addColorStop(0.5,'#e8a0bf');
-  grad.addColorStop(0.7,'#ff9a76');
-  grad.addColorStop(1,'#ffd700');
-  ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+  grad.addColorStop(0.35,'#5c2a6e');
+  grad.addColorStop(0.6,'#c75b8e');
+  grad.addColorStop(0.8,'#ff9a76');
+  grad.addColorStop(1,'#ffd28a');
+  ctx.fillStyle=grad;ctx.fillRect(0,0,W,groundY);
 
-  // Stars
+  // Sol se pondo (meio disco pixelado no horizonte)
+  ctx.fillStyle='#ffe9a0';
+  ctx.fillRect(W/2-12,horizonY-14,24,14);
+  ctx.fillRect(W/2-16,horizonY-10,32,10);
+  ctx.fillRect(W/2-8,horizonY-17,16,17);
+
+  // Estrelas surgindo no topo
   if(t>30){
-    const starCount=Math.min(Math.floor((t-30)/2),50);
+    const starCount=Math.min(Math.floor((t-30)/2),40);
     for(let i=0;i<starCount;i++){
       const sx=(i*97+13)%W;
-      const sy=((i*53+7)%100)-skyOffset;
+      const sy=(i*53+7)%70;
       const blink=Math.sin(Date.now()/500+i)*0.5+0.5;
       ctx.fillStyle=`rgba(255,255,255,${blink*0.8})`;
       ctx.fillRect(sx,sy,2,2);
     }
   }
 
-  // Ground
-  const groundY=H-40+Math.min(skyOffset,20);
-  ctx.fillStyle='#2d5a1e';ctx.fillRect(0,groundY,W,H-groundY);
-  ctx.fillStyle='#3d7a2e';
+  // Silhueta: colinas e a cidadezinha
+  ctx.fillStyle='#241430';
+  for(let x=0;x<W;x+=20){
+    const hh=10+((x/20)%4)*4;
+    ctx.fillRect(x,horizonY-hh+14,20,hh+6);
+  }
+  // casinhas em silhueta com janelas acesas
+  const houses=[[30,8],[70,11],[120,7],[200,10],[250,8],[285,11]];
+  houses.forEach(([hx,hw])=>{
+    ctx.fillStyle='#241430';
+    ctx.fillRect(hx,horizonY-2,hw+6,12);
+    ctx.fillRect(hx+1,horizonY-7,hw+4,5); // telhado
+    ctx.fillStyle='#ffd27a';
+    ctx.fillRect(hx+3,horizonY+2,2,3);    // janela acesa
+  });
+
+  // Chão
+  const gg=ctx.createLinearGradient(0,groundY,0,H);
+  gg.addColorStop(0,'#3d7a2e');gg.addColorStop(1,'#1e3d17');
+  ctx.fillStyle=gg;ctx.fillRect(0,groundY-8,W,H-groundY+8);
+  ctx.fillStyle='#4a8c3f';
   for(let i=0;i<W;i+=8){
-    ctx.fillRect(i,groundY-2+Math.sin(i/10)*2,4,4);
+    ctx.fillRect(i,groundY-10+Math.sin(i/10)*2,4,4);
   }
 
-  // Flowers
+  // Campo de flores (acima da linha do chão, em fileiras)
   if(t>20){
-    for(let i=0;i<15;i++){
-      const fx=(i*23+5)%W;
-      const fy=groundY+5+(i*7)%(H-groundY-10);
+    for(let i=0;i<18;i++){
+      const fx=(i*37+9)%W;
+      const fy=groundY+4+(i%3)*22;
+      if(fy>H-8)continue;
       const fc=[C.flower1,C.flower2,C.flower3][i%3];
+      ctx.fillStyle='#2d6b1e';ctx.fillRect(fx+1,fy+3,1,4);
       ctx.fillStyle=fc;
       ctx.fillRect(fx,fy,3,3);
-      ctx.fillStyle='#4caf50';
-      ctx.fillRect(fx+1,fy+3,1,3);
+      ctx.fillStyle='#fff';ctx.fillRect(fx+1,fy+1,1,1);
     }
   }
 
-  // Characters standing together
-  const charY=groundY-20;
+  // Casal de mãos dadas, olhando um pro outro
+  const charY=groundY-22;
   const charX=W/2;
   if(t>10){
-    drawCharSprite(ctx,'rafa',charX-12,charY,'right',0);
-    drawCharSprite(ctx,'romulo',charX+4,charY,'left',0);
+    drawCharSprite(ctx,'rafa',charX-16,charY,'right',0);
+    drawCharSprite(ctx,'romulo',charX+2,charY,'left',0);
+    // mãos dadas: ponte de pixels entre os dois
+    ctx.fillStyle=CHARS.rafa.skin;
+    ctx.fillRect(charX-1,charY+9,3,2);
+    ctx.fillStyle=CHARS.romulo.skin;
+    ctx.fillRect(charX+2,charY+9,3,2);
   }
 
-  // Hearts floating up
+  // Corações pixel-art subindo
   if(t>60){
     for(let i=0;i<8;i++){
-      const hx=W/2-40+((i*37)%80);
+      const hx=W/2-44+((i*37)%88);
       const startT=60+i*15;
       if(t>startT){
         const hy=charY-(t-startT)*0.8+Math.sin(t/10+i)*5;
-        if(hy>-20){
-          ctx.fillStyle=`rgba(232,160,191,${Math.max(0,1-(t-startT)/80)})`;
-          ctx.font='10px "Press Start 2P"';
-          ctx.fillText('❤️',hx,hy);
+        const alpha=Math.max(0,1-(t-startT)/90);
+        if(hy>-10&&alpha>0){
+          ctx.globalAlpha=alpha;
+          drawPixelHeart(ctx,hx,hy,1,i%2?'#e8a0bf':'#ff6b8a');
+          ctx.globalAlpha=1;
         }
       }
     }
   }
 
-  // Fireworks
+  // Fogos pixelados
   if(t>100){
     for(let i=0;i<5;i++){
-      const ft=t-100-i*20;
+      const ft=(t-100-i*20)%120;
       if(ft>0&&ft<30){
-        const fx=50+((i*67)%(W-100));
-        const fy=20+((i*41)%60);
-        const radius=ft*2;
+        const fx=40+((i*67)%(W-80));
+        const fy=18+((i*41)%50);
+        const radius=ft*1.8;
         const cols=['#ff6b8a','#ffd700','#e8a0bf','#87ceeb','#98fb98'];
-        ctx.fillStyle=cols[i%cols.length]+Math.max(0,Math.min(255,Math.floor(255*(1-ft/30)))).toString(16).padStart(2,'0');
+        ctx.globalAlpha=Math.max(0,1-ft/30);
+        ctx.fillStyle=cols[i%cols.length];
         for(let a=0;a<8;a++){
           const px=fx+Math.cos(a*Math.PI/4)*radius;
           const py=fy+Math.sin(a*Math.PI/4)*radius;
-          ctx.fillRect(px-1,py-1,3,3);
+          ctx.fillRect(Math.round(px/2)*2,Math.round(py/2)*2,3,3);
         }
+        ctx.globalAlpha=1;
       }
     }
   }
 
-  // Main message
+  // Mensagens (posições fixas)
   if(t>80){
     const msgAlpha=Math.min(1,(t-80)/30);
     ctx.globalAlpha=msgAlpha;
     ctx.fillStyle='#fff';ctx.font='14px "Press Start 2P"';
     const msg='Eu amo você';
-    const mw=ctx.measureText(msg).width;
-    ctx.fillText(msg,W/2-mw/2,60-skyOffset/2);
-
-    // Subtitle
+    ctx.fillText(msg,W/2-ctx.measureText(msg).width/2,52);
     if(t>120){
       ctx.font='8px "Press Start 2P"';
       ctx.fillStyle=C.uiSpeaker;
-      const sub='Rafa ❤️';
+      const sub='Rafa';
       const sw=ctx.measureText(sub).width;
-      ctx.fillText(sub,W/2-sw/2,78-skyOffset/2);
+      ctx.fillText(sub,W/2-sw/2-5,70);
+      drawPixelHeart(ctx,W/2+sw/2+1,63,1,'#ff6b8a');
     }
-
     if(t>160){
       ctx.font='7px "Press Start 2P"';
-      ctx.fillStyle='rgba(255,255,255,0.6)';
+      ctx.fillStyle='rgba(255,255,255,0.7)';
       const sub2='Feliz Dia dos Namorados!';
-      const s2w=ctx.measureText(sub2).width;
-      ctx.fillText(sub2,W/2-s2w/2,95-skyOffset/2);
+      ctx.fillText(sub2,W/2-ctx.measureText(sub2).width/2,88);
     }
     ctx.globalAlpha=1;
   }
 
-  // Restart button hint
-  if(t>200){
-    ctx.fillStyle='rgba(255,255,255,0.4)';ctx.font='6px "Press Start 2P"';
-    ctx.fillText('Pressione ESPAÇO para voltar',W/2-70,H-10);
-    if(input.justPressed[' ']||input.justPressed['Enter']){
-      // Reset to password screen or home
-      location.reload();
-    }
-  }
+  // Menu final (fase 4) — desenhado na Task 9
+  if(state.endingPhase>=4)renderEndingMenu();
 }
 
 // ============================================================
