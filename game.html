@@ -1733,96 +1733,116 @@ function loadPuzzleImage(){
   puzzleImg.src='assets/game/puzzle_photo.jpeg';
 }
 
+function puzzleLayout(){
+  const slotSize=60;
+  const gridX=(W-slotSize*2-8)/2-30;
+  const gridY=50;
+  const panelX=gridX+slotSize*2+24;
+  const panelY=50;
+  const pieceH=32, pieceW=50;
+  return {slotSize,gridX,gridY,panelX,panelY,pieceH,pieceW};
+}
+
 function startPuzzleGame(){
   state.screen='puzzle';
-  // 4 pieces in 2x2 grid
   const pieces=[
-    {id:0,correctSlot:0,currentSlot:-1,label:'↖'},
-    {id:1,correctSlot:1,currentSlot:-1,label:'↗'},
-    {id:2,correctSlot:2,currentSlot:-1,label:'↙'},
-    {id:3,correctSlot:3,currentSlot:-1,label:'↘'},
+    {id:0,correctSlot:0,currentSlot:-1},
+    {id:1,correctSlot:1,currentSlot:-1},
+    {id:2,correctSlot:2,currentSlot:-1},
+    {id:3,correctSlot:3,currentSlot:-1},
   ];
-  // Shuffle piece positions (as available pieces on the side)
   const shuffled=[0,1,2,3];
   for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}
   pieces.forEach((p,i)=>p.displayOrder=shuffled[i]);
 
   state.puzzleState={
     pieces,
-    slots:[null,null,null,null], // which piece id is in each slot
-    selectedPiece:null,
+    slots:[null,null,null,null],
+    dragged:null,   // peça sendo arrastada
+    dragX:0,dragY:0,
     win:false,winTimer:0,
   };
-  setupPuzzleClicks();
+  setupPuzzleDrag();
 }
 
-let puzzleClickHandler=null;
-function setupPuzzleClicks(){
-  if(puzzleClickHandler)canvas.removeEventListener('click',puzzleClickHandler);
-  puzzleClickHandler=function(e){
-    if(state.screen!=='puzzle'||!state.puzzleState||state.puzzleState.win)return;
-    const ps=state.puzzleState;
+let puzzleEvts=[];
+function setupPuzzleDrag(){
+  puzzleEvts.forEach(e=>canvas.removeEventListener(e.type,e.fn));
+  puzzleEvts=[];
+
+  const getMouse=(e)=>{
     const rect=canvas.getBoundingClientRect();
     const scaleX=W/rect.width,scaleY=H/rect.height;
-    const mx=(e.clientX-rect.left)*scaleX;
-    const my=(e.clientY-rect.top)*scaleY;
+    let cx=e.clientX,cy=e.clientY;
+    if(e.touches&&e.touches.length){cx=e.touches[0].clientX;cy=e.touches[0].clientY}
+    return {x:(cx-rect.left)*scaleX,y:(cy-rect.top)*scaleY};
+  };
 
-    const slotSize=60;
-    const gridX=(W-slotSize*2-8)/2;
-    const gridY=50;
-
-    // Check if clicking a slot
+  const down=(e)=>{
+    if(state.screen!=='puzzle'||!state.puzzleState||state.puzzleState.win)return;
+    e.preventDefault();
+    const ps=state.puzzleState;
+    const m=getMouse(e);
+    const L=puzzleLayout();
+    // pegar peça do painel
+    const available=ps.pieces.filter(p=>p.currentSlot===-1).sort((a,b)=>a.displayOrder-b.displayOrder);
+    for(let i=0;i<available.length;i++){
+      const py=L.panelY+i*(L.pieceH+6);
+      if(m.x>=L.panelX-4&&m.x<=L.panelX+L.pieceW+4&&m.y>=py-4&&m.y<=py+L.pieceH+4){
+        ps.dragged=available[i];ps.dragX=m.x;ps.dragY=m.y;
+        audio.sfxCardFlip();
+        return;
+      }
+    }
+    // pegar peça já encaixada (permite reorganizar)
     for(let s=0;s<4;s++){
-      const sx=gridX+(s%2)*(slotSize+8);
-      const sy=gridY+Math.floor(s/2)*(slotSize+8);
-      if(mx>=sx&&mx<=sx+slotSize&&my>=sy&&my<=sy+slotSize){
-        if(ps.selectedPiece!==null){
-          // Try to place piece
-          if(ps.slots[s]===null){
-            const piece=ps.pieces[ps.selectedPiece];
-            if(piece.correctSlot===s){
-              ps.slots[s]=ps.selectedPiece;
-              piece.currentSlot=s;
-              audio.sfxPuzzle();
-              ps.selectedPiece=null;
-              // Check win
-              if(ps.slots.every(sl=>sl!==null)){
-                ps.win=true;ps.winTimer=0;
-              }
-            }else{
-              audio.sfxWrong();
-              ps.selectedPiece=null;
-            }
-          }
-        }else if(ps.slots[s]!==null){
-          // Pick up piece from slot
-          const pid=ps.slots[s];
-          ps.pieces[pid].currentSlot=-1;
-          ps.slots[s]=null;
-          ps.selectedPiece=pid;
+      if(ps.slots[s]===null)continue;
+      const sx=L.gridX+(s%2)*(L.slotSize+8);
+      const sy=L.gridY+Math.floor(s/2)*(L.slotSize+8);
+      if(m.x>=sx&&m.x<=sx+L.slotSize&&m.y>=sy&&m.y<=sy+L.slotSize){
+        const piece=ps.pieces[ps.slots[s]];
+        ps.slots[s]=null;piece.currentSlot=-1;
+        ps.dragged=piece;ps.dragX=m.x;ps.dragY=m.y;
+        audio.sfxCardFlip();
+        return;
+      }
+    }
+  };
+
+  const move=(e)=>{
+    if(state.screen!=='puzzle'||!state.puzzleState||!state.puzzleState.dragged)return;
+    e.preventDefault();
+    const m=getMouse(e);
+    state.puzzleState.dragX=m.x;state.puzzleState.dragY=m.y;
+  };
+
+  const up=(e)=>{
+    if(state.screen!=='puzzle'||!state.puzzleState||!state.puzzleState.dragged)return;
+    const ps=state.puzzleState;
+    const L=puzzleLayout();
+    const piece=ps.dragged;
+    ps.dragged=null;
+    const TOL=8;
+    for(let s=0;s<4;s++){
+      const sx=L.gridX+(s%2)*(L.slotSize+8);
+      const sy=L.gridY+Math.floor(s/2)*(L.slotSize+8);
+      if(ps.dragX>=sx-TOL&&ps.dragX<=sx+L.slotSize+TOL&&ps.dragY>=sy-TOL&&ps.dragY<=sy+L.slotSize+TOL){
+        if(ps.slots[s]===null&&piece.correctSlot===s){
+          ps.slots[s]=piece.id;piece.currentSlot=s;
+          audio.sfxPuzzle();
+          if(ps.slots.every(sl=>sl!==null)){ps.win=true;ps.winTimer=0}
+        }else{
+          audio.sfxWrong(); // volta pro painel (currentSlot já é -1)
         }
         return;
       }
     }
-
-    // Check if clicking a piece from the side panel
-    const panelX=gridX+slotSize*2+24;
-    const panelY=50;
-    const pieceH=32;
-    const available=ps.pieces.filter(p=>p.currentSlot===-1).sort((a,b)=>a.displayOrder-b.displayOrder);
-    available.forEach((piece,i)=>{
-      const py=panelY+i*(pieceH+6);
-      if(mx>=panelX&&mx<=panelX+50&&my>=py&&my<=py+pieceH){
-        if(ps.selectedPiece===piece.id){
-          ps.selectedPiece=null;
-        }else{
-          ps.selectedPiece=piece.id;
-          audio.sfxCardFlip();
-        }
-      }
-    });
+    // soltou fora: volta pro painel silenciosamente
   };
-  canvas.addEventListener('click',puzzleClickHandler);
+
+  const bind=(t,f)=>{canvas.addEventListener(t,f,{passive:false});puzzleEvts.push({type:t,fn:f})};
+  bind('mousedown',down);bind('mousemove',move);bind('mouseup',up);
+  bind('touchstart',down);bind('touchmove',move);bind('touchend',up);
 }
 
 function updatePuzzleGame(){
@@ -1835,7 +1855,8 @@ function updatePuzzleGame(){
       state.keys[2]=true;
       audio.sfxKey();
       state.completed.puzzle=true;
-      canvas.removeEventListener('click',puzzleClickHandler);
+      puzzleEvts.forEach(e=>canvas.removeEventListener(e.type,e.fn));
+      puzzleEvts=[];
       const kc=state.keys.filter(Boolean).length;
       const msgs=[{speaker:'',text:'A imagem se formou! Uma lembrança linda de vocês dois... 💕'},{speaker:'',text:'Mais uma chave! 🔑'}];
       if(kc>=3) msgs.push({speaker:'',text:'Todas as chaves coletadas! Hora de voltar pra casa! 🏠'});
@@ -1848,73 +1869,74 @@ function updatePuzzleGame(){
 function renderPuzzleGame(){
   if(!state.puzzleState)return;
   const ps=state.puzzleState;
+  const L=puzzleLayout();
   ctx.fillStyle=C.puzzleBg;ctx.fillRect(0,0,W,H);
 
-  // Title
   ctx.fillStyle=C.uiSpeaker;ctx.font='8px "Press Start 2P"';
   ctx.fillText('Monte o Puzzle',W/2-55,20);
   ctx.fillStyle='rgba(255,255,255,0.5)';ctx.font='6px "Press Start 2P"';
-  ctx.fillText('Clique na peça, depois no lugar certo',W/2-95,35);
+  ctx.fillText('Arraste as peças para o lugar certo',W/2-92,35);
 
-  const slotSize=60;
-  const gridX=(W-slotSize*2-8)/2-30;
-  const gridY=50;
-
-  // Draw slots
+  // Slots
   for(let s=0;s<4;s++){
-    const sx=gridX+(s%2)*(slotSize+8);
-    const sy=gridY+Math.floor(s/2)*(slotSize+8);
-
-    ctx.fillStyle='rgba(255,255,255,0.1)';ctx.fillRect(sx,sy,slotSize,slotSize);
-    ctx.strokeStyle=C.cardBorder;ctx.lineWidth=2;ctx.strokeRect(sx,sy,slotSize,slotSize);
-
+    const sx=L.gridX+(s%2)*(L.slotSize+8);
+    const sy=L.gridY+Math.floor(s/2)*(L.slotSize+8);
+    ctx.fillStyle='rgba(255,255,255,0.1)';ctx.fillRect(sx,sy,L.slotSize,L.slotSize);
+    ctx.strokeStyle=C.cardBorder;ctx.lineWidth=2;ctx.strokeRect(sx,sy,L.slotSize,L.slotSize);
     if(ps.slots[s]!==null){
-      // Draw placed piece
       const piece=ps.pieces[ps.slots[s]];
       if(puzzleImgLoaded){
         const srcX=(piece.id%2)*(puzzleImg.naturalWidth/2);
         const srcY=Math.floor(piece.id/2)*(puzzleImg.naturalHeight/2);
-        ctx.drawImage(puzzleImg,srcX,srcY,puzzleImg.naturalWidth/2,puzzleImg.naturalHeight/2,sx+2,sy+2,slotSize-4,slotSize-4);
+        ctx.drawImage(puzzleImg,srcX,srcY,puzzleImg.naturalWidth/2,puzzleImg.naturalHeight/2,sx+2,sy+2,L.slotSize-4,L.slotSize-4);
       }else{
-        drawPuzzlePieceFallback(ctx,piece.id,sx,sy,slotSize);
+        drawPuzzlePieceFallback(ctx,piece.id,sx,sy,L.slotSize);
       }
     }else{
-      // Empty slot indicator
       ctx.fillStyle='rgba(255,255,255,0.2)';ctx.font='8px "Press Start 2P"';
-      ctx.fillText(String(s+1),sx+slotSize/2-4,sy+slotSize/2+3);
+      ctx.fillText(String(s+1),sx+L.slotSize/2-4,sy+L.slotSize/2+3);
     }
   }
 
-  // Draw available pieces on the side
-  const panelX=gridX+slotSize*2+24;
-  const panelY=50;
-  const pieceH=32;
-  const available=ps.pieces.filter(p=>p.currentSlot===-1).sort((a,b)=>a.displayOrder-b.displayOrder);
-
+  // Painel de peças disponíveis
+  const available=ps.pieces.filter(p=>p.currentSlot===-1&&p!==ps.dragged).sort((a,b)=>a.displayOrder-b.displayOrder);
   ctx.fillStyle='rgba(255,255,255,0.5)';ctx.font='6px "Press Start 2P"';
-  ctx.fillText('Peças:',panelX,panelY-5);
-
-  available.forEach((piece,i)=>{
-    const py=panelY+i*(pieceH+6);
-    const selected=ps.selectedPiece===piece.id;
-    ctx.fillStyle=selected?'rgba(232,160,191,0.4)':'rgba(255,255,255,0.15)';
-    ctx.fillRect(panelX,py,50,pieceH);
-    ctx.strokeStyle=selected?C.uiSpeaker:C.cardBorder;
-    ctx.lineWidth=selected?2:1;
-    ctx.strokeRect(panelX,py,50,pieceH);
-
+  ctx.fillText('Peças:',L.panelX,L.panelY-5);
+  // (a posição no painel considera TODAS as não-encaixadas, para a peça arrastada não embaralhar as outras)
+  const panelPieces=ps.pieces.filter(p=>p.currentSlot===-1).sort((a,b)=>a.displayOrder-b.displayOrder);
+  panelPieces.forEach((piece,i)=>{
+    if(piece===ps.dragged)return;
+    const py=L.panelY+i*(L.pieceH+6);
+    ctx.fillStyle='rgba(255,255,255,0.15)';
+    ctx.fillRect(L.panelX,py,L.pieceW,L.pieceH);
+    ctx.strokeStyle=C.cardBorder;ctx.lineWidth=1;
+    ctx.strokeRect(L.panelX,py,L.pieceW,L.pieceH);
     if(puzzleImgLoaded){
       const srcX=(piece.id%2)*(puzzleImg.naturalWidth/2);
       const srcY=Math.floor(piece.id/2)*(puzzleImg.naturalHeight/2);
-      ctx.drawImage(puzzleImg,srcX,srcY,puzzleImg.naturalWidth/2,puzzleImg.naturalHeight/2,panelX+2,py+2,46,pieceH-4);
+      ctx.drawImage(puzzleImg,srcX,srcY,puzzleImg.naturalWidth/2,puzzleImg.naturalHeight/2,L.panelX+2,py+2,L.pieceW-4,L.pieceH-4);
     }else{
-      drawPuzzlePieceFallback(ctx,piece.id,panelX,py,Math.min(50,pieceH));
+      drawPuzzlePieceFallback(ctx,piece.id,L.panelX,py,Math.min(L.pieceW,L.pieceH));
     }
   });
 
+  // Peça arrastada (por cima de tudo, centrada no cursor)
+  if(ps.dragged){
+    const dw=L.slotSize-4,dh=L.slotSize-4;
+    const dx=ps.dragX-dw/2,dy=ps.dragY-dh/2;
+    ctx.fillStyle='rgba(0,0,0,0.3)';ctx.fillRect(dx+3,dy+3,dw,dh);
+    if(puzzleImgLoaded){
+      const srcX=(ps.dragged.id%2)*(puzzleImg.naturalWidth/2);
+      const srcY=Math.floor(ps.dragged.id/2)*(puzzleImg.naturalHeight/2);
+      ctx.drawImage(puzzleImg,srcX,srcY,puzzleImg.naturalWidth/2,puzzleImg.naturalHeight/2,dx,dy,dw,dh);
+    }else{
+      drawPuzzlePieceFallback(ctx,ps.dragged.id,dx,dy,dw);
+    }
+    ctx.strokeStyle=C.uiSpeaker;ctx.lineWidth=2;ctx.strokeRect(dx,dy,dw,dh);
+  }
+
   if(ps.win){
     ctx.fillStyle='rgba(0,0,0,0.6)';ctx.fillRect(0,0,W,H);
-    // Show complete image
     const imgW=130,imgH=130;
     const imgX=(W-imgW)/2,imgY=(H-imgH)/2-10;
     if(puzzleImgLoaded){
