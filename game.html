@@ -337,10 +337,10 @@ Object.values(MAPS).forEach(m=>{
 // SECTION 5: CHARACTER DATA
 // ============================================================
 const CHARS={
-  rafa:{skin:C.rafaSkin,hair:C.rafaHair,top:C.rafaTop,pants:C.rafaPants,shoe:C.rafaShoe,hairLong:true,small:true},
-  romulo: {skin:'#8d5524',top:'#4a6b8c',hair:'#2b1d14',hairLong:false,big:true},
-  duda:   {skin:'#ffdbac',top:'#e0e0e0',hair:'#e8d054',hairLong:false,big:false},
-  sra_aquarius:{skin:C.sraSkin,hair:C.sraHair,top:C.sraDress,pants:C.sraDress,shoe:C.sraShoe,hairLong:false,apron:true,old:true},
+  rafa:{skin:C.rafaSkin,hair:C.rafaHair,top:C.rafaTop,pants:C.rafaPants,shoe:C.rafaShoe,hairStyle:'long',small:true},
+  romulo:{skin:'#e0b48a',hair:'#3a2a1a',top:'#f0ead8',pants:'#3d3d5c',shoe:'#2c2c2c',hairStyle:'wavy',big:true},
+  duda:{skin:'#ffdbac',hair:'#e8c97a',top:'#e0e0e0',pants:'#4a6fa5',shoe:'#3d3d3d',hairStyle:'bun'},
+  sra_aquarius:{skin:C.sraSkin,hair:'#cfcfcf',top:C.sraDress,pants:C.sraDress,shoe:C.sraShoe,hairStyle:'bun',apron:true},
 };
 
 // ============================================================
@@ -670,6 +670,22 @@ function drawCharSprite(ctx,charId,px,py,dir,animFrame){
     ctx.fillRect(px+ox+2,bodyTop+2,w-4,1);
   }
 
+  // Arms (balançam ao andar)
+  const armY=bodyTop+1, armH=6;
+  function drawArm(ax,off){
+    ctx.fillStyle=ch.top;
+    ctx.fillRect(ax,armY+off,2,2);
+    ctx.fillStyle=ch.skin;
+    ctx.fillRect(ax,armY+2+off,2,armH-2);
+  }
+  if(dir==='left'){
+    drawArm(px+ox-2,legAnim);
+  }else if(dir==='right'){
+    drawArm(px+ox+w,legAnim);
+  }else{
+    drawArm(px+ox-2,legAnim?1:0);
+    drawArm(px+ox+w,legAnim?0:1);
+  }
 
   // Head
   const headW=ch.big?10:8;
@@ -707,9 +723,8 @@ function drawCharSprite(ctx,charId,px,py,dir,animFrame){
   }
 
   // Hair
-  // Hair with outline
-  if(ch.hairLong){
-    // Long hair (Rafa) — outline first, then fill
+  if(ch.hairStyle==='long'){
+    // Cabelo longo ondulado (Rafa) — contorno, depois preenchimento
     ctx.fillStyle='#1a1a2e';
     ctx.fillRect(headX-2,headY-3,headW+4,5);
     ctx.fillRect(headX-3,headY,3,headH+7);
@@ -727,24 +742,30 @@ function drawCharSprite(ctx,charId,px,py,dir,animFrame){
       ctx.fillRect(headX-2,headY,2,headH+8);
       ctx.fillRect(headX+headW,headY,2,headH+8);
     }
-  }else if(ch.old){
-    // Elderly bun
-    ctx.fillRect(headX,headY-2,headW,3);
-    ctx.fillRect(headX+2,headY-4,headW-4,3);
-    ctx.fillRect(headX+headW-2,headY-1,2,2);
-  }else if(ch.short){
-    // Short hair (Duda)
+  }else if(ch.hairStyle==='bun'){
+    // Coque (Duda loira, Sra. Aquarius grisalha)
+    ctx.fillStyle='#1a1a2e';
+    ctx.fillRect(headX-2,headY-3,headW+4,5);
+    ctx.fillRect(headX+Math.floor(headW/2)-3,headY-6,8,4);
+    ctx.fillStyle=ch.hair;
     ctx.fillRect(headX-1,headY-2,headW+2,4);
-    ctx.fillRect(headX-1,headY-2,1,headH-1);
-    ctx.fillRect(headX+headW,headY-2,1,headH-1);
-  }else{
-    // Regular hair (Rômulo)
-    ctx.fillRect(headX-1,headY-2,headW+2,5);
     ctx.fillRect(headX-1,headY-2,2,headH-2);
     ctx.fillRect(headX+headW-1,headY-2,2,headH-2);
-    // Curly bits
-    ctx.fillRect(headX+1,headY-3,3,2);
-    ctx.fillRect(headX+headW-4,headY-3,3,2);
+    ctx.fillRect(headX+Math.floor(headW/2)-2,headY-5,6,4); // coque no topo
+  }else{
+    // Ondulado/cacheado (Rômulo)
+    ctx.fillStyle='#1a1a2e';
+    ctx.fillRect(headX-2,headY-4,headW+4,6);
+    ctx.fillRect(headX-2,headY-4,3,headH);
+    ctx.fillRect(headX+headW-1,headY-4,3,headH);
+    ctx.fillStyle=ch.hair;
+    ctx.fillRect(headX-1,headY-3,headW+2,5);
+    ctx.fillRect(headX-1,headY-3,2,headH-1);
+    ctx.fillRect(headX+headW-1,headY-3,2,headH-1);
+    // ondas no topo
+    ctx.fillRect(headX+1,headY-4,2,2);
+    ctx.fillRect(headX+Math.floor(headW/2)-1,headY-5,3,2);
+    ctx.fillRect(headX+headW-3,headY-4,2,2);
   }
 }
 
