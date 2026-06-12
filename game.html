@@ -926,7 +926,7 @@ function updateDialogue(){
     }
     if(d.charIdx>=d.text.length)d.done=true;
   }
-  if(input.justPressed[' ']||input.justPressed['Enter']||input.justPressed['e']){
+  if(input.justPressed[' ']||input.justPressed['Enter']||input.justPressed['e']||input.justPressed['f']||input.justPressed['F']){
     if(!d.done){
       d.charIdx=d.text.length;d.done=true;
     }else{
@@ -1038,7 +1038,7 @@ function updatePlayer(){
     }
 
     // Interaction
-    if((input.justPressed[' ']||input.justPressed['Enter']||input.justPressed['e'])&&state.interactCooldown<=0){
+    if((input.justPressed[' ']||input.justPressed['Enter']||input.justPressed['e']||input.justPressed['f']||input.justPressed['F'])&&state.interactCooldown<=0){
       tryInteract();
     }
   }
@@ -2235,11 +2235,21 @@ function render(){
       }
     }
     if(showHint){
-      const blink=Math.floor(Date.now()/500)%2===0;
-      if(blink){
-        ctx.fillStyle='rgba(255,215,0,0.8)';
+      const isTouch=window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+      const keyLabel=isTouch?'A':'F';
+      const bx=ft.x*T+T/2-12, by=Math.max(2,ft.y*T-16);
+      // badge da tecla
+      ctx.fillStyle='rgba(20,15,30,0.85)';
+      ctx.fillRect(bx,by,13,12);
+      ctx.strokeStyle='#fff';ctx.lineWidth=1;
+      ctx.strokeRect(bx+0.5,by+0.5,12,11);
+      ctx.fillStyle='#fff';ctx.font='7px "Press Start 2P"';
+      ctx.fillText(keyLabel,bx+3,by+9);
+      // exclamação piscante
+      if(Math.floor(Date.now()/500)%2===0){
+        ctx.fillStyle='rgba(255,215,0,0.9)';
         ctx.font='8px "Press Start 2P"';
-        ctx.fillText('!',ft.x*T+5,ft.y*T-2);
+        ctx.fillText('!',bx+17,by+10);
       }
     }
   }
