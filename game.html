@@ -292,35 +292,27 @@ const MAPS={
   plaza:{
     tiles:parseMap([
       'tGGGGGGGGGGGGGGGGGGt',
-      'GGGGGGGGGGGGGGGGGGGt',
-      'GGGGGGGGGGGGGGGGGGGt',
-      'GGGGGPPPPPPPGGGGGGGt',
-      'GGFFGPPssssGGGGGFGGG',
-      'GGFGGPGssssGGGGGGGGG',
-      'PPPPPPGGGGGGGGGGGGGt',
-      'GGGGGGGGGGGGGGGGGGGt',
-      'GGGGGGGGGGGGGGGGGGGt',
-      'GGGGGGGGttGGGGGGGGtG',
-      'GGGGGGGGGGGGGGGGGGtG',
-      'GGGGGGGGGGGGGGGGGGtG',
-      'GGGGGGGGttGGGGFGGGGG',
-      'GGGGGGGGGGGGGGGGGGtG',
+      'GGFFGGGGGGGGGGGGFFGG',
+      'GGFFGGGPPPPPPGGGFFGG',
+      'GGGGGGGPssssPGGGGGGG',
+      'GGGGGGGPssssPGGGGGGG',
+      'GGHGGGGPPPPPPGGGGHGG',
+      'PPPPPPPPPPPPPPPPPGGt',
+      'GGHGGGGPQQQQPGGGGHGG',
+      'GGGGGGGPQQQQPGGGGGGG',
+      'GGHGGGGPPPPPPGGGGHGG',
+      'GGFFGGGGGGGGGGGGFFGG',
+      'GGFFGGGGGGGGGGGGFFGG',
+      'GGGGGGGGttGGGGGGGGGG',
+      'tGGGGGGGGGGGGGGGGGGt',
+      'tGGGGGGGGGGGGGGGGGGt',
     ]),
     playerStart:{x:1,y:6},
     npcs:[],
     doors:[
       {x:0,y:6,target:'town',sx:18,sy:5,dir:'left'},
     ],
-    interactables:[
-      {x:8,y:4,type:'puzzle',id:'puzzle_spot'},
-      {x:9,y:4,type:'puzzle',id:'puzzle_spot'},
-      {x:10,y:4,type:'puzzle',id:'puzzle_spot'},
-      {x:11,y:4,type:'puzzle',id:'puzzle_spot'},
-      {x:8,y:5,type:'puzzle',id:'puzzle_spot'},
-      {x:9,y:5,type:'puzzle',id:'puzzle_spot'},
-      {x:10,y:5,type:'puzzle',id:'puzzle_spot'},
-      {x:11,y:5,type:'puzzle',id:'puzzle_spot'},
-    ]
+    interactables:[]
   }
 };
 
@@ -332,6 +324,11 @@ Object.values(MAPS).forEach(m=>{
   });
   while(m.tiles.length<ROWS) m.tiles.push(new Array(COLS).fill(TILE.GRASS));
 });
+
+// Monumento do puzzle na praça: interagível por qualquer lado
+for(let py=3;py<=4;py++)for(let px=8;px<=11;px++){
+  MAPS.plaza.interactables.push({x:px,y:py,type:'puzzle',id:'puzzle_spot'});
+}
 
 // ============================================================
 // SECTION 5: CHARACTER DATA
