@@ -1,0 +1,265 @@
+/* ============================================================
+   EPISODES NAV — barra superior compartilhada pelas 3 páginas
+   Aniversário 2027 · Dia dos Namorados 2026 · Aniversário 2026
+   ============================================================ */
+
+.episodes-nav {
+    position: fixed;
+    top: 12px;
+    left: 0;
+    right: 0;
+    z-index: 120;
+    display: flex;
+    justify-content: center;
+    padding: 0 14px;
+    pointer-events: none;
+    font-family: var(--nav-font, 'Inter', sans-serif);
+    transition: transform .45s cubic-bezier(.22, 1, .36, 1), opacity .35s ease;
+}
+
+.episodes-nav.is-hidden {
+    transform: translateY(-160%);
+    opacity: 0;
+}
+
+.episodes-nav__toggle {
+    display: none;
+    pointer-events: auto;
+    align-items: center;
+    gap: 8px;
+    max-width: calc(100vw - 28px);
+    padding: 10px 14px;
+    border: 1.5px solid var(--nav-border);
+    border-radius: 999px;
+    background: var(--nav-bg);
+    color: var(--nav-fg);
+    box-shadow: var(--nav-shadow);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.episodes-nav__toggle-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--nav-muted);
+}
+
+.episodes-nav__toggle-current {
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.episodes-nav__chev {
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg) translateY(-2px);
+    transition: transform .25s ease;
+}
+
+.episodes-nav.is-open .episodes-nav__chev {
+    transform: rotate(225deg) translateY(-2px);
+}
+
+.episodes-nav__list {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    padding: 5px;
+    list-style: none;
+    max-width: calc(100vw - 28px);
+    border: 1.5px solid var(--nav-border);
+    border-radius: 999px;
+    background: var(--nav-bg);
+    box-shadow: var(--nav-shadow);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+
+.episodes-nav__link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 7px;
+    padding: 9px 14px;
+    border-radius: 999px;
+    color: var(--nav-muted);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    transition: background .22s ease, color .22s ease, transform .22s ease, box-shadow .22s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.episodes-nav__link:hover {
+    color: var(--nav-fg);
+    background: var(--nav-hover);
+}
+
+.episodes-nav__link:focus-visible {
+    outline: 2px solid var(--nav-focus, #2b2bff);
+    outline-offset: 2px;
+}
+
+.episodes-nav__link[aria-current="page"] {
+    color: var(--nav-accent-ink);
+    background: var(--nav-accent);
+    box-shadow: var(--nav-active-shadow, none);
+    font-weight: 700;
+}
+
+.episodes-nav__dot {
+    display: none;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    align-self: center;
+}
+
+.episodes-nav__link[aria-current="page"] .episodes-nav__dot {
+    display: inline-block;
+}
+
+/* ---------- Tema "paper" — Sobre / Aniversário 2026 ---------- */
+.episodes-nav[data-episodes-theme="paper"] {
+    --nav-bg: rgba(250, 247, 242, .9);
+    --nav-border: rgba(201, 168, 119, .5);
+    --nav-fg: #2c2c2c;
+    --nav-muted: #6b6b6b;
+    --nav-hover: rgba(232, 213, 232, .5);
+    --nav-accent: #e8d5e8;
+    --nav-accent-ink: #2c2c2c;
+    --nav-active-shadow: inset 0 0 0 1px rgba(201, 168, 119, .8);
+    --nav-shadow: 0 8px 30px rgba(44, 44, 44, .10);
+    --nav-focus: #c9a877;
+    --nav-font: 'Inter', sans-serif;
+}
+
+/* ---------- Tema "y2k" — Rafa 2001 / Aniversário 2027 ---------- */
+.episodes-nav[data-episodes-theme="y2k"] {
+    --nav-bg: #fffdf7;
+    --nav-border: #141414;
+    --nav-fg: #141414;
+    --nav-muted: #5b5763;
+    --nav-hover: #f1edff;
+    --nav-accent: #2b2bff;
+    --nav-accent-ink: #ffffff;
+    --nav-active-shadow: 3px 3px 0 #ff3ea5;
+    --nav-shadow: 5px 5px 0 #141414;
+    --nav-focus: #ff3ea5;
+    --nav-font: 'Space Grotesk', 'Inter', sans-serif;
+}
+
+/* ---------- Tema "pixel" — Rafsberry Valley / Namorados 2026 ---------- */
+.episodes-nav[data-episodes-theme="pixel"] {
+    --nav-bg: rgba(20, 15, 30, .9);
+    --nav-border: rgba(232, 160, 191, .45);
+    --nav-fg: #ffffff;
+    --nav-muted: rgba(255, 255, 255, .58);
+    --nav-hover: rgba(232, 160, 191, .14);
+    --nav-accent: #e8a0bf;
+    --nav-accent-ink: #1a1025;
+    --nav-active-shadow: 0 0 0 1px rgba(255, 255, 255, .25);
+    --nav-shadow: 0 8px 30px rgba(0, 0, 0, .38);
+    --nav-focus: #ffd700;
+    --nav-font: 'Press Start 2P', monospace;
+}
+
+.episodes-nav[data-episodes-theme="pixel"] .episodes-nav__link {
+    font-size: 9px;
+    line-height: 1.3;
+    padding: 10px 11px;
+}
+
+.episodes-nav[data-episodes-theme="pixel"] .episodes-nav__num {
+    font-size: 8px;
+}
+
+.episodes-nav[data-episodes-theme="pixel"] .episodes-nav__toggle-label,
+.episodes-nav[data-episodes-theme="pixel"] .episodes-nav__toggle-current {
+    font-size: 9px;
+}
+
+.episodes-nav[data-episodes-theme="pixel"] .episodes-nav__toggle {
+    padding: 11px 13px;
+}
+
+/* ---------- Mobile: menu vertical, mais recente em cima ---------- */
+@media (max-width: 820px) {
+    .episodes-nav {
+        top: max(8px, env(safe-area-inset-top));
+        justify-content: flex-end;
+        padding: 0 12px;
+    }
+
+    .episodes-nav__toggle {
+        display: inline-flex;
+    }
+
+    .episodes-nav__list {
+        position: absolute;
+        top: calc(100% + 8px);
+        right: 12px;
+        left: 12px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        padding: 8px;
+        border-radius: 20px;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-8px) scale(.985);
+        transform-origin: top right;
+        transition: opacity .22s ease, transform .22s ease, visibility .22s;
+    }
+
+    .episodes-nav.is-open .episodes-nav__list {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0) scale(1);
+    }
+
+    .episodes-nav__link {
+        width: 100%;
+        padding: 13px 14px;
+        border-radius: 13px;
+        font-size: 13px;
+    }
+
+    .episodes-nav[data-episodes-theme="pixel"] .episodes-nav__link {
+        font-size: 10px;
+        padding: 14px 14px;
+    }
+
+    .episodes-nav__dot {
+        margin-left: auto;
+    }
+}
+
+@media (max-width: 420px) {
+    .episodes-nav__toggle-current {
+        max-width: 150px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .episodes-nav,
+    .episodes-nav__list,
+    .episodes-nav__chev,
+    .episodes-nav__link {
+        transition: none;
+    }
+}

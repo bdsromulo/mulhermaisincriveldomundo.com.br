@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rafa 2001 — Edição de Colecionador</title>
+    <meta name="description" content="Rafa 2001: uma edição de colecionador feita para a Rafaela Pereira França Leite. Álbum de figurinhas, fita cassete, cabine de fotos, raspadinhas, quiz e uma carta.">
+    <meta name="theme-color" content="#fff7e8">
+    <meta property="og:title" content="Rafa 2001 — Edição de Colecionador">
+    <meta property="og:description" content="A mulher mais incrível do mundo em uma edição que só existe uma vez.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="assets/rafa2001/thumbs/foto1.jpg">
+
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💿</text></svg>">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="assets/episodes-nav.css">
+    <link rel="stylesheet" href="assets/rafa2001.css">
+</head>
+<body>
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+    <!-- Navbar de episódios -->
+    <nav class="episodes-nav" data-episodes-theme="y2k" aria-label="Episódios de homenagem">
+        <button class="episodes-nav__toggle" type="button" aria-expanded="false" aria-controls="episodesNavList">
+            <span class="episodes-nav__toggle-label">Episódios</span>
+            <span class="episodes-nav__toggle-current">Aniversário 2027</span>
+            <span class="episodes-nav__chev" aria-hidden="true"></span>
+        </button>
+        <ul class="episodes-nav__list" id="episodesNavList">
+            <li>
+                <a class="episodes-nav__link" href="rafa2001.html" aria-current="page">
+                    <span>Aniversário 2027</span>
+                    <span class="episodes-nav__dot" aria-hidden="true"></span>
+                </a>
+            </li>
+            <li>
+                <a class="episodes-nav__link" href="game.html">
+                    <span>Dia dos Namorados 2026</span>
+                    <span class="episodes-nav__dot" aria-hidden="true"></span>
+                </a>
+            </li>
+            <li>
+                <a class="episodes-nav__link" href="index.html">
+                    <span>Aniversário 2026</span>
+                    <span class="episodes-nav__dot" aria-hidden="true"></span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <canvas id="fxCanvas" class="fx-canvas" aria-hidden="true"></canvas>
+    <div id="flash" class="flash" aria-hidden="true"></div>
+    <div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
+
+    <main id="conteudo">
+        <!-- ============================================================
+             CAPA
+             ============================================================ -->
+        <section class="hero" id="capa">
+            <div class="hero__bg" aria-hidden="true">
+                <span class="hero__shape hero__shape--1">✦</span>
+                <span class="hero__shape hero__shape--2">✿</span>
+                <span class="hero__shape hero__shape--3">♥</span>
+                <span class="hero__shape hero__shape--4">✦</span>
+                <span class="hero__blob hero__blob--pink"></span>
+                <span class="hero__blob hero__blob--blue"></span>
+                <span class="hero__blob hero__blob--lime"></span>
+            </div>
+
+            <div class="wrap hero__grid">
+                <div class="hero__copy">
+                    <p class="kicker">
+                        <span class="kicker__dot" aria-hidden="true"></span>
+                        Edição de colecionador • Nº 001/001 • Lacrada
+                    </p>
+
+                    <h1 class="hero__title">
+                        <span class="hero__rafa" data-text="RAFA">RAFA</span>
+                        <span class="hero__year">2001</span>
+                    </h1>
+
+                    <p class="hero__tagline">A mulher mais incrível do mundo, em uma edição que só existe uma vez.</p>
+                    <p class="hero__desc">
+                        26 anos, infinitas histórias e um coração que não cabe em disco.
+                        Um museu particular feito para a <strong>Rafaela Pereira França Leite</strong>.
+                    </p>
+
+                    <div class="hero__badges" aria-label="Selos da edição">
+                        <span class="badge badge--pink">ITEM RARO</span>
+                        <span class="badge badge--blue">EDIÇÃO LIMITADA</span>
+                        <span class="badge badge--lime">24.01.2027</span>
+                        <span class="badge badge--black">26 ANOS</span>
+                    </div>
+
+                    <div class="hero__actions">
+                        <a class="btn btn--primary" href="#album">Abrir a edição <span aria-hidden="true">↓</span></a>
+                        <button class="btn btn--ghost" type="button" data-sound-unlock>
+                            Tocar a Rafa FM <span aria-hidden="true">▶</span>
+                        </button>
+                    </div>
+
+                    <div class="countdown" id="countdown" data-target="2027-01-24T00:00:00-03:00" aria-live="polite">
+                        <p class="countdown__label" id="countdownLabel">Contagem regressiva para o seu dia</p>
+                        <div class="countdown__grid" id="countdownGrid">
+                            <div class="countdown__unit"><span id="cdDays">00</span><small>dias</small></div>
+                            <div class="countdown__unit"><span id="cdHours">00</span><small>horas</small></div>
+                            <div class="countdown__unit"><span id="cdMinutes">00</span><small>min</small></div>
+                            <div class="countdown__unit"><span id="cdSeconds">00</span><small>seg</small></div>
+                        </div>
+                        <p class="countdown__celebrate" id="countdownCelebrate" hidden>É HOJE! Feliz aniversário, Rafa! 🎂</p>
+                    </div>
+
+                    <p class="hero__hint">Melhor com som. O volume fica no canto da tela.</p>
+                </div>
+
+                <div class="hero__artifact">
+                    <button class="cd" type="button" id="cdButton" aria-label="Girar o CD da edição">
+                        <span class="cd__glow" aria-hidden="true"></span>
+                        <span class="cd__disc" aria-hidden="true">
+                            <span class="cd__hole"></span>
+                            <span class="cd__monogram">R</span>
+                            <svg class="cd__ring" viewBox="0 0 200 200">
+                                <defs>
+                                    <path id="cdCircle" d="M100,100 m-76,0 a76,76 0 1,1 152,0 a76,76 0 1,1 -152,0"></path>
+                                </defs>
+                                <text>
+                                    <textPath href="#cdCircle" startOffset="0%">RAFA 2001 • EDIÇÃO DE COLECIONADOR • ITEM RARO • </textPath>
+                                </text>
+                            </svg>
+                        </span>
+                        <span class="cd__shadow" aria-hidden="true"></span>
+                    </button>
+
+                    <div class="sticker sticker--seal" aria-hidden="true">LACRADO<br><small>Nº 001</small></div>
+                    <div class="sticker sticker--rare" aria-hidden="true">★ RARA ★</div>
+                    <div class="sticker sticker--play" aria-hidden="true">PLAY<br><small>24.01</small></div>
+
+                    <p class="cd__caption">CD-ROM interativo · 1 faixa secreta</p>
+
+                    <button class="floppy floppy--hero" type="button" data-floppy="capa" aria-label="Disquete escondido na capa" title="Item escondido">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2h13l3 3v17H4z"/><path d="M7 2v6h9V2M7 22v-8h10v8" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="8" y="15" width="8" height="2" fill="currentColor"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="marquee" aria-hidden="true">
+                <div class="marquee__track">
+                    <span>A MULHER MAIS INCRÍVEL DO MUNDO</span><span>★</span>
+                    <span>EDIÇÃO LIMITADA</span><span>★</span>
+                    <span>ITEM RARO</span><span>★</span>
+                    <span>RAFA 2001</span><span>★</span>
+                    <span>A MULHER MAIS INCRÍVEL DO MUNDO</span><span>★</span>
+                    <span>EDIÇÃO LIMITADA</span><span>★</span>
+                    <span>ITEM RARO</span><span>★</span>
+                    <span>RAFA 2001</span><span>★</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================
+             01 — ÁLBUM DE FIGURINHAS
+             ============================================================ -->
+        <section class="section" id="album">
+            <div class="wrap">
+                <header class="section__head reveal">
+                    <p class="section__eyebrow"><span>01</span> Álbum de figurinhas</p>
+                    <h2 class="section__title">Colecione <em>cada pedacinho</em> dela.</h2>
+                    <p class="section__lead">Cada figurinha é uma faceta sua. Vire, leia, cole. Quando o álbum estiver completo, um item secreto aparece.</p>
+                </header>
+
+                <div class="album-toolbar reveal">
+                    <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0" aria-label="Figurinhas coladas" id="albumProgress">
+                        <span class="progress__bar" id="albumBar"></span>
+                    </div>
+                    <p class="album-count"><strong id="albumCount">0</strong> / 8 coladas</p>
+                </div>
+
+                <div class="sticker-grid" id="stickerGrid"></div>
+
+                <div class="album-complete" id="albumComplete" hidden>
+                    <p class="album-complete__kicker">★ ÁLBUM COMPLETO ★</p>
+                    <h3>Você colecionou todas as versões de si mesma.</h3>
+                    <p>Agora o item secreto: uma Rafa holográfica, edição única, que não existe em nenhum outro lugar do mundo.</p>
+                </div>
+
+                <button class="floppy floppy--album" type="button" data-floppy="album" aria-label="Disquete escondido no álbum" title="Item escondido">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2h13l3 3v17H4z"/><path d="M7 2v6h9V2M7 22v-8h10v8" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="8" y="15" width="8" height="2" fill="currentColor"/></svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- ============================================================
+             02 — MIXTAPE / FITA DA VIDA
+             ============================================================ -->
+        <section class="section section--blue" id="mixtape">
+            <div class="wrap">
+                <header class="section__head reveal">
+                    <p class="section__eyebrow"><span>02</span> A fita da vida</p>
+                    <h2 class="section__title">Lado A: <em>o começo.</em><br>Lado B: <em>o que ainda vem.</em></h2>
+                    <p class="section__lead">Uma cassete com seis faixas que são momentos. Dê o play e ouça a história.</p>
+                </header>
+
+                <div class="mixtape">
+                    <div class="cassette reveal" id="cassette" aria-hidden="true">
+                        <div class="cassette__top">RAFA 2001 <span>•</span> MIXTAPE</div>
+                        <div class="cassette__window">
+                            <span class="reel reel--left"><i></i></span>
+                            <span class="tape-line"></span>
+                            <span class="reel reel--right"><i></i></span>
+                        </div>
+                        <div class="cassette__bottom">LADO A <span>STEREO</span> 90 MIN</div>
+                        <span class="cassette__label">feito à mão</span>
+                    </div>
+
+                    <div class="mixtape__panel reveal">
+                        <div class="now-playing">
+                            <div class="now-playing__cover">
+                                <img id="trackImage" src="assets/rafa2001/thumbs/foto1.jpg" alt="Foto da faixa atual" loading="lazy" decoding="async">
+                            </div>
+                            <div class="now-playing__copy">
+                                <p class="now-playing__label">TOCANDO AGORA</p>
+                                <h3 id="trackTitle">O Início de Tudo</h3>
+                                <p class="now-playing__year" id="trackYear">2001</p>
+                                <p class="now-playing__text" id="trackText">O dia em que o mundo ganhou mais luz.</p>
+                            </div>
+                        </div>
+                        <div class="tracklist" id="trackList" role="list"></div>
+                    </div>
+                </div>
+
+                <button class="floppy floppy--mixtape" type="button" data-floppy="mixtape" aria-label="Disquete escondido na fita" title="Item escondido">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2h13l3 3v17H4z"/><path d="M7 2v6h9V2M7 22v-8h10v8" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="8" y="15" width="8" height="2" fill="currentColor"/></svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- ============================================================
+             03 — RASPADINHAS
+             ============================================================ -->
+        <section class="section" id="raspadinha">
+            <div class="wrap">
+                <header class="section__head reveal">
+                    <p class="section__eyebrow"><span>03</span> Raspadinhas</p>
+                    <h2 class="section__title">Tem <em>prêmio escondido</em> embaixo da tinta.</h2>
+                    <p class="section__lead">Raspe com o mouse ou com o dedo. Os prêmios são resgatáveis com o Rômulo e não têm prazo de validade.</p>
+                </header>
+
+                <div class="scratch-grid" id="scratchGrid"></div>
+
+                <p class="fineprint reveal">Dica: se estiver no teclado, use “Mostrar prêmio”. Ninguém fica sem raspadinha.</p>
+
+                <button class="floppy floppy--scratch" type="button" data-floppy="raspadinha" aria-label="Disquete escondido nas raspadinhas" title="Item escondido">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2h13l3 3v17H4z"/><path d="M7 2v6h9V2M7 22v-8h10v8" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="8" y="15" width="8" height="2" fill="currentColor"/></svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- ============================================================
+             04 — CABINE DE FOTOS
+             ============================================================ -->
+        <section class="section section--pink" id="photobooth">
+            <div class="wrap">
+                <header class="section__head reveal">
+                    <p class="section__eyebrow"><span>04</span> Cabine de fotos</p>
+                    <h2 class="section__title">Sua <em>polaroid</em> de edição limitada.</h2>
+                    <p class="section__lead">Escolha uma foto, um clima, escreva a legenda e leve a lembrança. Pode baixar e guardar.</p>
+                </header>
+
+                <div class="booth">
+                    <div class="booth__preview reveal">
+                        <div class="polaroid" id="polaroid" data-frame="y2k">
+                            <div class="polaroid__photo">
+                                <img id="boothImage" src="assets/rafa2001/thumbs/foto1.jpg" alt="Foto escolhida para a polaroid" loading="lazy" decoding="async">
+                                <span class="polaroid__shine" aria-hidden="true"></span>
+                            </div>
+                            <p class="polaroid__caption" id="boothCaption">A mulher mais incrível do mundo</p>
+                            <p class="polaroid__footer">RAFA 2001 • 24.01.2027</p>
+                            <span class="polaroid__sticker" aria-hidden="true">R</span>
+                        </div>
+                        <div class="booth__flash" id="boothFlash" aria-hidden="true"></div>
+                        <p class="booth__note">Foto meramente ilustrativa de uma pessoa real e incrível.</p>
+                    </div>
+
+                    <div class="booth__controls reveal">
+                        <div class="control">
+                            <p class="control__label">1. Escolha uma foto</p>
+                            <div class="photo-strip" id="photoStrip" role="listbox" aria-label="Fotos para a polaroid"></div>
+                        </div>
+
+                        <div class="control">
+                            <p class="control__label">2. Escolha o clima</p>
+                            <div class="frame-options" id="frameOptions" role="radiogroup" aria-label="Estilo da polaroid">
+                                <button class="frame-btn is-active" type="button" data-frame="y2k" role="radio" aria-checked="true">Y2K</button>
+                                <button class="frame-btn" type="button" data-frame="amor" role="radio" aria-checked="false">Amor</button>
+                                <button class="frame-btn" type="button" data-frame="rafa" role="radio" aria-checked="false">Rafa</button>
+                            </div>
+                        </div>
+
+                        <div class="control">
+                            <label class="control__label" for="captionInput">3. Escreva a legenda</label>
+                            <input id="captionInput" class="text-input" type="text" maxlength="52" value="A mulher mais incrível do mundo" autocomplete="off">
+                        </div>
+
+                        <div class="booth__actions">
+                            <button class="btn btn--primary" id="takePhoto" type="button">Tirar foto</button>
+                            <button class="btn btn--ghost" id="randomPhoto" type="button">Surpreenda-me</button>
+                            <button class="btn btn--ghost" id="downloadPolaroid" type="button">Baixar polaroid</button>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="floppy floppy--booth" type="button" data-floppy="photobooth" aria-label="Disquete escondido na cabine de fotos" title="Item escondido">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2h13l3 3v17H4z"/><path d="M7 2v6h9V2M7 22v-8h10v8" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="8" y="15" width="8" height="2" fill="currentColor"/></svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- ============================================================
+             05 — QUIZ
+             ============================================================ -->
+        <section class="section" id="quiz">
+            <div class="wrap">
+                <header class="section__head reveal">
+                    <p class="section__eyebrow"><span>05</span> Teste de fã nº 1</p>
+                    <h2 class="section__title">Quanto você sabe da <em>sua própria história?</em></h2>
+                    <p class="section__lead">Seis perguntas, zero pressão. No final, um selo de fã nº 1 pode cair no seu álbum.</p>
+                </header>
+
+                <div class="quiz reveal" id="quizCard">
+                    <div class="quiz__top">
+                        <p id="quizProgress">Pergunta 1 de 6</p>
+                        <p id="quizScore">0 acertos</p>
+                    </div>
+                    <h3 id="quizQuestion">Carregando pergunta...</h3>
+                    <div class="quiz__options" id="quizOptions"></div>
+                    <div class="quiz__feedback" id="quizFeedback" hidden></div>
+                    <div class="quiz__footer">
+                        <button class="btn btn--ghost" id="quizRestart" type="button" hidden>Jogar de novo</button>
+                        <button class="btn btn--primary" id="quizNext" type="button" hidden>Próxima pergunta</button>
+                    </div>
+                </div>
+
+                <button class="floppy floppy--quiz" type="button" data-floppy="quiz" aria-label="Disquete escondido no quiz" title="Item escondido">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2h13l3 3v17H4z"/><path d="M7 2v6h9V2M7 22v-8h10v8" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="8" y="15" width="8" height="2" fill="currentColor"/></svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- ============================================================
+             06 — MÁQUINA DE ELOGIOS
+             ============================================================ -->
+        <section class="section section--lime" id="gerador">
+            <div class="wrap">
+                <header class="section__head reveal">
+                    <p class="section__eyebrow"><span>06</span> Máquina de elogios</p>
+                    <h2 class="section__title">Puxe a alavanca. <em>O mundo agradece.</em></h2>
+                    <p class="section__lead">Uma combinação aleatória de verdades sobre você. Funciona quantas vezes quiser — porque nunca vai faltar elogio.</p>
+                </header>
+
+                <div class="slot reveal" id="slotMachine">
+                    <div class="slot__window" aria-hidden="true">
+                        <div class="slot__reel" id="reel1">Bonita</div>
+                        <div class="slot__reel" id="reel2">como o sol</div>
+                        <div class="slot__reel" id="reel3">e o mundo fica melhor</div>
+                    </div>
+                    <p class="slot__output" id="slotOutput" aria-live="polite">Puxe a alavanca para gerar um elogio.</p>
+                    <div class="slot__actions">
+                        <button class="btn btn--primary" id="spinBtn" type="button">Puxar a alavanca</button>
+                        <button class="btn btn--ghost" id="copyCompliment" type="button">Copiar</button>
+                    </div>
+                </div>
+
+                <button class="floppy floppy--slot" type="button" data-floppy="gerador" aria-label="Disquete escondido na máquina de elogios" title="Item escondido">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2h13l3 3v17H4z"/><path d="M7 2v6h9V2M7 22v-8h10v8" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="8" y="15" width="8" height="2" fill="currentColor"/></svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- ============================================================
+             07 — MURAL DE RECADOS
+             ============================================================ -->
+        <section class="section" id="mural">
+            <div class="wrap">
+                <header class="section__head reveal">
+                    <p class="section__eyebrow"><span>07</span> Mural de recados</p>
+                    <h2 class="section__title">Quem te conhece <em>deixa um recado.</em></h2>
+                    <p class="section__lead">Alguns bilhetes de quem teve a sorte de cruzar o seu caminho. Clique para ler inteiro.</p>
+                </header>
+
+                <div class="notes" id="notesGrid"></div>
+
+                <div class="mural__actions reveal">
+                    <button class="btn btn--primary" id="addNoteBtn" type="button">Deixar meu recado</button>
+                </div>
+
+                <button class="floppy floppy--mural" type="button" data-floppy="mural" aria-label="Disquete escondido no mural" title="Item escondido">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2h13l3 3v17H4z"/><path d="M7 2v6h9V2M7 22v-8h10v8" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="8" y="15" width="8" height="2" fill="currentColor"/></svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- ============================================================
+             08 — CERTIFICADO & CARTA
+             ============================================================ -->
+        <section class="section section--dark" id="carta">
+            <div class="wrap">
+                <header class="section__head reveal">
+                    <p class="section__eyebrow"><span>08</span> Certificado &amp; carta</p>
+                    <h2 class="section__title">A autenticidade <em>é o amor.</em></h2>
+                    <p class="section__lead">Toda edição de colecionador tem um certificado. Esta tem também uma carta guardada.</p>
+                </header>
+
+                <div class="certificate reveal">
+                    <div class="certificate__inner">
+                        <p class="certificate__brand">RAFA 2001</p>
+                        <p class="certificate__kicker">Certificado de autenticidade</p>
+                        <h3 class="certificate__name">Rafaela Pereira<br>França Leite</h3>
+                        <p class="certificate__desc">A mulher mais incrível do mundo. Edição nº 001/001, produzida em 2001 e atualizada todos os dias desde então.</p>
+                        <div class="certificate__meta">
+                            <span>EMISSÃO: 24.01.2027</span>
+                            <span>ITEM: ÚNICO</span>
+                            <span>ESTADO: INCRÍVEL</span>
+                        </div>
+                        <div class="certificate__sign">
+                            <span class="signature">Rômulo</span>
+                            <span class="certificate__seal">R<small>2001</small></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="letter-cta reveal">
+                    <p>Nem tudo nesta edição caberia em um certificado. Tem uma carta esperando por você.</p>
+                    <div class="letter-cta__actions">
+                        <button class="btn btn--primary" id="openLetter" type="button">Abrir a carta</button>
+                        <button class="btn btn--ghost" id="printCertificate" type="button">Imprimir certificado</button>
+                    </div>
+                </div>
+
+                <button class="floppy floppy--letter" type="button" data-floppy="carta" aria-label="Disquete escondido na carta" title="Item escondido">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2h13l3 3v17H4z"/><path d="M7 2v6h9V2M7 22v-8h10v8" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="8" y="15" width="8" height="2" fill="currentColor"/></svg>
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="wrap footer__inner">
+            <p>RAFA 2001 — Edição de colecionador. Feito com amor pelo Rômulo, entre 2026 e 2027.</p>
+            <p class="footer__hint">9 disquetes escondidos. 1 coração enorme.</p>
+            <button class="btn btn--ghost btn--small" id="backToTop" type="button">Voltar ao topo ↑</button>
+        </div>
+    </footer>
+
+    <!-- Player fixo -->
+    <div class="player" id="player" role="region" aria-label="Player Rafa FM">
+        <div class="player__disc" aria-hidden="true"><span></span></div>
+        <div class="player__meta">
+            <p class="player__label">RAFA FM</p>
+            <p class="player__track">2001 · faixa infinita</p>
+        </div>
+        <div class="player__viz" id="viz" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <div class="player__controls">
+            <label class="sr-only" for="volume">Volume da música</label>
+            <input type="range" id="volume" min="0" max="100" value="35">
+            <button id="muteBtn" class="icon-btn" type="button" aria-pressed="false" aria-label="Silenciar som">
+                <svg class="icon-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8c1.2 1.1 2 2.5 2 4s-.8 2.9-2 4M18.5 5.5c2 2 3.2 4.2 3.2 6.5s-1.2 4.5-3.2 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                <svg class="icon-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </button>
+        </div>
+        <p class="player__hint" id="soundHint">Som ligado — toque para ouvir</p>
+    </div>
+
+    <!-- Contador de disquetes -->
+    <button class="collection-chip" id="collectionChip" type="button" aria-label="Disquetes encontrados: 0 de 9">
+        <span aria-hidden="true">💾</span>
+        <span id="floppyCount">0</span>/<span id="floppyTotal">9</span>
+    </button>
+
+    <!-- Modal genérico -->
+    <dialog class="modal" id="modal" aria-labelledby="modalTitle">
+        <div class="modal__inner">
+            <button class="modal__close" id="modalClose" type="button" aria-label="Fechar janela">×</button>
+            <div id="modalContent"></div>
+        </div>
+    </dialog>
+
+    <noscript>
+        <div class="noscript">Esta edição usa JavaScript para as figurinhas, a fita, as raspadinhas e a cabine de fotos. Ative o JavaScript para viver a experiência completa.</div>
+    </noscript>
+
+    <script src="assets/episodes-nav.js" defer></script>
+    <script src="assets/rafa2001.js" defer></script>
+</body>
+</html>

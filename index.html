@@ -21,6 +21,10 @@
     
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Navegação compartilhada dos episódios -->
+    <link rel="stylesheet" href="assets/episodes-nav.css">
+    <script src="assets/episodes-nav.js" defer></script>
     
     <style>
         :root {
@@ -75,34 +79,6 @@
             box-shadow: 0 20px 40px rgba(201, 168, 119, 0.15);
         }
 
-        .site-nav {
-            position: fixed;
-            top: 0; left: 0; right: 0;
-            z-index: 50;
-            background: rgba(250, 247, 242, 0.85);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border-bottom: 1px solid rgba(201, 168, 119, 0.3);
-        }
-        .pixel-heart-link {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 40px; height: 40px;
-            border-radius: 10px;
-            transition: transform 0.2s ease;
-        }
-        .pixel-heart-link:hover {
-            transform: scale(1.2);
-        }
-        .pixel-heart-link svg {
-            animation: heart-pulse 1.6s ease-in-out infinite;
-        }
-        @keyframes heart-pulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.12); }
-        }
-        
         .timeline-item::before {
             content: '';
             position: absolute;
@@ -334,25 +310,33 @@
 </head>
 <body class="antialiased">
     
-    <!-- Navbar -->
-    <nav class="site-nav">
-        <div class="max-w-6xl mx-auto px-6 h-14 flex items-center gap-5">
-            <a href="#" class="text-sm font-medium tracking-wide px-5 py-1.5 rounded-full"
-               style="color: var(--dark-text); background-color: var(--lavender); border: 1px solid var(--gold);">
-                Sobre
-            </a>
-            <a href="game.html" class="pixel-heart-link" aria-label="Uma surpresa especial">
-                <svg width="28" height="24" viewBox="0 0 7 6" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
-                    <rect x="1" y="0" width="2" height="1" fill="#E91E63"/>
-                    <rect x="4" y="0" width="2" height="1" fill="#E91E63"/>
-                    <rect x="0" y="1" width="7" height="2" fill="#E91E63"/>
-                    <rect x="1" y="3" width="5" height="1" fill="#E91E63"/>
-                    <rect x="2" y="4" width="3" height="1" fill="#E91E63"/>
-                    <rect x="3" y="5" width="1" height="1" fill="#E91E63"/>
-                    <rect x="1" y="1" width="1" height="1" fill="#F48FB1"/>
-                </svg>
-            </a>
-        </div>
+    <!-- Navbar de episódios -->
+    <nav class="episodes-nav" data-episodes-theme="paper" aria-label="Episódios de homenagem">
+        <button class="episodes-nav__toggle" type="button" aria-expanded="false" aria-controls="episodesNavList">
+            <span class="episodes-nav__toggle-label">Episódios</span>
+            <span class="episodes-nav__toggle-current">Aniversário 2026</span>
+            <span class="episodes-nav__chev" aria-hidden="true"></span>
+        </button>
+        <ul class="episodes-nav__list" id="episodesNavList">
+            <li>
+                <a class="episodes-nav__link" href="rafa2001.html">
+                    <span>Aniversário 2027</span>
+                    <span class="episodes-nav__dot" aria-hidden="true"></span>
+                </a>
+            </li>
+            <li>
+                <a class="episodes-nav__link" href="game.html">
+                    <span>Dia dos Namorados 2026</span>
+                    <span class="episodes-nav__dot" aria-hidden="true"></span>
+                </a>
+            </li>
+            <li>
+                <a class="episodes-nav__link" href="index.html" aria-current="page">
+                    <span>Aniversário 2026</span>
+                    <span class="episodes-nav__dot" aria-hidden="true"></span>
+                </a>
+            </li>
+        </ul>
     </nav>
 
     <!-- Hero Section -->
